@@ -5,7 +5,9 @@ const games = [
   {id:'quick-draw', name:'Quick Draw', min:2, max:32,
     thumbnail:'games/quick-draw/desert.svg', engine:quickDrawEngine, view:quickDrawView},
   {id:'big-snake', name:'BigSnake', min:2, max:32,
-    thumbnail:'screenshots/big-snake.png', engine:snakeEngine, settings:bigSnakeArena, view:bigSnakeView}
+    thumbnail:'screenshots/big-snake.png', engine:snakeEngine, settings:bigSnakeArena, view:bigSnakeView},
+  {id:'ink-tide', name:'Ink Tide', min:2, max:8,
+    thumbnail:'screenshots/ink-tide.png', engine:tideEngine, settings:tideRules, view:tideView}
 ];
 
 function clean(value) {

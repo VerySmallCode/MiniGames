@@ -120,6 +120,7 @@ li .selected{color:var(--mint)}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
 [data-id="snake"] img{position:absolute;width:164%;height:auto;max-width:none;left:-13.2%;top:-27%;image-rendering:pixelated}
 [data-id="big-snake"] img{position:absolute;width:218%;height:auto;max-width:none;left:-34%;top:-42%}
+[data-id="ink-tide"] img{position:absolute;width:158%;height:auto;max-width:none;left:-11%;top:-25%}
 .card:disabled .cover{filter:saturate(.6);opacity:.73}
 .info{display:grid;gap:4px;padding:15px 16px}
 .info strong{font-size:23px;letter-spacing:-.8px}
@@ -190,14 +191,20 @@ dialog form{display:flex;padding:18px;gap:16px}
   #hub{max-width:740px}
   #cards{margin:15px 0}
 }
-@container(min-width:490px){
-  #cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+@container(min-width:790px){
+  #cards{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-@container(min-width:490px) and (max-width:620px){
-  #cards{gap:10px}
-  .info,.votes{padding:10px}
+@container(max-width:789px){
+  #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+  .info,.votes{padding:9px 13px}
   .info strong{font-size:19px}
   .votes{font-size:13px}
+}
+@media(min-width:941px){
+  [data-screen="hub"] #hub{padding:16px 0}
+  [data-screen="hub"] .nav{margin-bottom:14px}
+  [data-screen="hub"] #chooser{padding:0 6px}
+  [data-screen="hub"] .cover{width:100%;max-height:clamp(82px,calc((100dvh - 460px)/2),190px)}
 }
 @media(max-width:780px){
   #game[data-room="yes"]{display:flex;flex-direction:column;width:min(94%,680px);min-width:0}

@@ -263,6 +263,110 @@ duo[1].socket.onmessage({data:packet()});
 assert.equal(duo[1].state.seq,dense.seq-1);
 reset();
 
+// Complete vertical cuts on exactly the same tick, with puffers on both outer sides.
+const tide = vm.runInNewContext(read('games/ink-tide/engine.js')+'\ntideEngine(tideRules)');
+const pilots = [{id:'a',name:'Ari'},{id:'b',name:'Bo'}];
+function crossing(columns,balls) {
+  const m = tide.start(pilots.slice(0,columns.length));
+  m.time = 2;
+  for (const [i,x] of columns.entries()) {
+    const trail = Array.from({length:32},(_,j)=>(j+2)*64+x);
+    Object.assign(m.players[i],{anchor:64+x,pos:trail.at(-1),d:1,trail});
+  }
+  m.balls.forEach((b,i)=>b.pos=10*64+balls[i]);
+  tide.tick(m);
+  return m;
+}
+const shared = crossing([9,54],[4,56,60]);
+assert.equal(shared.claimed,46*32);
+assert.ok(shared.players.every(p=>p.score===23*32));
+assert.ok(tide.valid(shared,pilots));
+assert.equal(tide.result(shared,pilots,false),'Draw!');
+shared.players[0].score++;
+assert.ok(!tide.valid(shared,pilots));
+const target = crossing([46],[48,52,58]);
+assert.equal(target.claimed,1440);
+assert.equal(tide.result(target,pilots,true),'Coast claimed!');
+assert.equal(tide.result(crossing([45],[48,52,58]),pilots,true),'');
+const interrupted = crossing([46],[46,52,58]);
+assert.equal(interrupted.claimed,0);
+assert.equal(interrupted.players[0].pos,interrupted.players[0].anchor);
+assert.equal(interrupted.players[0].cool,3000);
+assert.ok(tide.valid(interrupted,pilots.slice(0,1)));
+interrupted.players[0].cool++;
+assert.ok(!tide.valid(interrupted,pilots.slice(0,1)));
+
+const practiceTide = join('Solo',true,'ink-tide');
+assert.equal(practiceTide.socket,undefined);
+practiceTide.send('input',3);
+advance(3*90);
+practiceTide.send('input',0);
+advance(5*90);
+practiceTide.send('input',1);
+advance(3*90);
+assert.equal(practiceTide.state.match.claimed,18);
+assert.equal(practiceTide.state.match.players[0].score,18);
+reset();
+
+const crew = Array.from({length:8},()=>join());
+for (const who of crew) who.send('choice','ink-tide');
+advance(3000);
+crew[0].send('input',3);
+crew[1].send('input',1);
+advance(3*90);
+crew[0].send('input',0);
+crew[1].send('input',2);
+advance(5*90);
+crew[0].send('input',1);
+crew[1].send('input',3);
+advance(3*90);
+checkSync();
+const coast = crew[0].state.match;
+assert.equal(coast.claimed,36);
+assert.equal(coast.map[32*64+34],'0');
+assert.equal(coast.map[3*64+29],'1');
+assert.equal(coast.map[17*64+32],'.');
+crew[2].send('input',0);
+advance(180);
+crew[0].send('leave');
+assert.equal(crew[1].state.phase,'resume');
+assert.equal(crew[1].state.match.map[32*64+34],'#');
+assert.equal(crew[1].state.match.map[3*64+29],'1');
+assert.equal(crew[1].state.match.players[1].trail.length,2);
+advance(3000);
+checkSync();
+crew[2].send('input',2);
+advance(90);
+const frozenPilot = () => crew[2].state.match.players[1];
+const anchor = frozenPilot().anchor;
+assert.equal(frozenPilot().cool,3000);
+const other = crew[3].state.match.players[2].pos;
+crew[3].send('input',3);
+for (let tick=1;tick<=33;tick++) {
+  crew[2].send('input',3);
+  advance(90);
+  assert.equal(frozenPilot().pos,anchor);
+  assert.equal(frozenPilot().cool,3000-tick*90);
+}
+assert.notEqual(crew[3].state.match.players[2].pos,other);
+crew[2].send('input',3);
+advance(180);
+assert.equal(frozenPilot().cool,0);
+assert.equal(frozenPilot().pos,anchor);
+crew[2].send('input',3);
+advance(90);
+assert.equal(frozenPilot().pos,anchor-64);
+checkSync();
+advance(120000);
+assert.equal(crew[1].state.result,'Player1 wins!');
+checkSync();
+for (const who of crew.slice(1)) who.send('choice','ink-tide');
+advance(3000);
+assert.equal(crew[1].state.match.claimed,0);
+assert.ok(crew[1].state.match.players.every(p=>!p.trail.length && !p.score));
+checkSync();
+reset();
+
 const group = Array.from({length:32}, () => join());
 const host = group[0];
 assert.match(join().reason,/full/);
@@ -284,4 +388,4 @@ assert.ok(group[2].host);
 advance(11000);
 assert.equal(group[2].state.players.length,30);
 checkSync();
-console.log('Solo, lobby, Snake, host migration, 32-player BigSnake and Quick Draw passed.');
+console.log('Solo, lobby, Snake, host migration, 8-player Ink Tide, 32-player BigSnake and Quick Draw passed.');

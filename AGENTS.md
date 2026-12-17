@@ -28,7 +28,7 @@ GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.i
 | `core/games.js` | Catalog, online player limits, name cleaning and Blob worker creation. |
 | `core/app.js` | Page lifecycle, input, active screen, worker messages, copy code, rematches and chat focus. |
 | `core/session.js` | Host clock, socket, lobby membership, votes, snapshots, kicks, timeouts and host migration. |
-| `games/snake/`, `games/quick-draw/`, `games/big-snake/` | Game engines, views, themes and assets. BigSnake shares Snake's engine and steering controls. |
+| `games/snake/`, `games/quick-draw/`, `games/big-snake/`, `games/ink-tide/` | Game engines, views, themes and assets. BigSnake uses Snake's engine. Both BigSnake and Ink Tide share Snake's arrow and swipe controls. |
 | `tests/session.cjs` | Dependency-free worker tests with a simulated relay and clock. |
 | `dev.mjs` | Local development server only. |
 
@@ -66,6 +66,11 @@ Every game must support offline solo practice. Register its ID, display name, on
 Quick Draw also supports offline practice. Tap or press Space to start, then react to the green signal. Show the reaction time and best valid time for this practice session. Early taps and misses give feedback without affecting the best time. Retry with Space or **Play again**. Returning to the chooser ends the session.
 
 Keep Quick Draw's target, scoreboard and chat at stable heights for a given viewport throughout play, results and rematches. Reserve the readiness line in each score card and scroll extra rows inside the scoreboard.
+
+**Ink Tide** supports 2–8 online players or untimed solo practice. Arrows, WASD or swipes steer. Space stops on land. Returning to any shore seals a trail. Losing a trail sends the player back to their last safe tile and freezes them for three seconds. Show a 3–2–1 countdown and discard movement during the freeze. The host tracks remaining milliseconds in `cool` and releases movement on the first tick at or after three seconds. A completed cut claims its trail and water unreachable from puffers. Split simultaneous enclosures by distance from the closing trails.
+
+- Use the 60 × 32 interior for scoring. The two-tile sand border never scores. Each map character is water (`.`), neutral ground (`#`) or the owner's color slot (`0`–`7`). Keep slots stable across host changes. Departed players' territory becomes neutral ground and still counts toward completion.
+- Solo ends at 75% coverage. Multiplayer ends at 75% or two minutes. Rank by exact tile count and draw on equal top scores. Validate scores against the map, including the total covered area.
 
 ## Relay and failover
 
