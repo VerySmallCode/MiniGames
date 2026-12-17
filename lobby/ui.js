@@ -1,0 +1,169 @@
+const $ = id => document.getElementById(id);
+function element(tag, className='', text='') {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+const paths = {
+  plus:'M12 5v14M5 12h14',
+  join:'M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h12m-5-5 5 5-5 5',
+  exit:'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M9 12h12m-5-5 5 5-5 5',
+  pad:'M7 6h10q3 0 4 5l1 5q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-5q1-5 4-5Zm-2 5h4M7 9v4m8-1h.1m2.8-2.2h.1',
+  back:'M20 12H4m7-7-7 7 7 7',
+  copy:'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2Zm5-4H5Q3 4 3 6v9',
+  people:'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1m10-13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Zm4-3a3 3 0 0 1 0 6m1 4q5 0 5 6',
+  chat:'M6 4h12q3 0 3 3v8q0 3-3 3h-8l-6 3V7q0-3 2-3Zm2 5h9m-9 4h6',
+  send:'M21 3 3 10l7 3 3 8 8-18ZM10 13 21 3',
+  dice:'M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4ZM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1',
+  close:'M6 6l12 12M6 18 18 6',
+  check:'m4 12 5 5L20 6',
+  lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM8 10V7a4 4 0 0 1 8 0v3',
+  crown:'M3 6l5 4 4-6 4 6 5-4-2 11H5ZM6 20h12',
+  remove:'M13 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1m9-13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Zm5 2 5 5m0-5-5 5'
+};
+
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  const path = document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',paths[name]);
+  svg.append(path);
+  return svg;
+}
+document.querySelectorAll('[data-icon]').forEach(node => node.prepend(icon(node.dataset.icon)));
+
+const palette = ['#aa91ff','#69e3bf','#ff8bad','#ffcf59','#76c9ff','#ff9973','#b1ed79','#f090eb'];
+function avatarFace(i) {
+  const face = element('span','face face'+i);
+  face.style.setProperty('--color',palette[i]);
+  face.append(element('i'));
+  return face;
+}
+
+let pendingKick;
+function roster(list) {
+  list.replaceChildren();
+  for (const [index,p] of state.players.entries()) {
+    const row = element('li');
+    const label = element('div');
+    const title = element('b','',p.name+(p.id===me?' (you)':''));
+    label.append(title);
+    if (state.phase === 'lobby') {
+      const game = games.find(g => g.id===p.choice);
+      label.append(element('small', game?'selected':'', game?.name || 'Choosing…'));
+    }
+    row.append(avatarFace(p.avatar),label);
+    if (!index) {
+      const crown = element('span','crown');
+      crown.title = 'Host';
+      crown.setAttribute('aria-label','Host');
+      crown.append(icon('crown'));
+      row.append(crown);
+    } else if (host) {
+      const kick = element('button','remove');
+      kick.title = 'Remove '+p.name;
+      kick.setAttribute('aria-label',kick.title);
+      kick.append(icon('remove'));
+      kick.onclick = () => {
+        pendingKick = p.id;
+        $('kickTitle').textContent = 'Remove '+p.name+' from the lobby?';
+        $('confirmKick').returnValue = '';
+        $('confirmKick').showModal();
+      };
+      row.append(kick);
+    }
+    list.append(row);
+  }
+}
+
+$('confirmKick').onclose = () => {
+  if ($('confirmKick').returnValue === 'kick' && host && pendingKick) {
+    worker?.postMessage({t:'kick',id:pendingKick});
+  }
+  pendingKick = null;
+};
+$('manage').onclick = () => {
+  roster($('inGamePlayers'));
+  $('members').showModal();
+};
+$('closeMembers').onclick = () => $('members').close();
+
+function buildCards(local) {
+  $('cards').replaceChildren();
+  for (const game of games) {
+    const card = element('button','card');
+    card.dataset.id = game.id;
+    const art = element('span','cover');
+    const img = element('img');
+    img.src = game.thumbnail;
+    img.alt = '';
+    art.append(img);
+    const info = element('span','info');
+    const seats = element('small','',local?'1 player':game.min+'–'+game.max+' players');
+    seats.prepend(icon(local?'pad':'people'));
+    info.append(element('strong','',game.name),seats);
+    card.append(art,info);
+    if (!local) card.append(element('span','votes'));
+    card.onclick = () => {
+      if (local) launch(game.id);
+      else action('choice',mine().choice===game.id?'':game.id);
+    };
+    $('cards').append(card);
+  }
+}
+
+function showChooser(local) {
+  $('home').hidden = $('game').hidden = true;
+  $('hub').hidden = false;
+  document.body.dataset.screen = local?'solo':'hub';
+  $('share').hidden = $('chat').hidden = local;
+  $('exitHub').replaceChildren(icon(local?'back':'exit'),local?'Back':'Leave');
+  $('pickTitle').textContent = local?'Play solo':'Choose a game';
+  $('pickHelp').hidden = $('vote').hidden = local;
+  $('code').textContent = code;
+  buildCards(local);
+}
+
+function showVotes() {
+  const n = state.players.length;
+  $('capacity').textContent = n+' / '+LOBBY_LIMIT;
+  roster($('players'));
+  for (const card of $('cards').children) {
+    const game = games.find(g => g.id===card.dataset.id);
+    const selected = mine().choice===game.id;
+    const votes = state.players.filter(p => p.choice===game.id).length;
+    const reason = n<game.min ? 'Needs '+game.min+' players' : n>game.max ? 'Too many players' : '';
+    card.disabled = !!reason;
+    card.setAttribute('aria-pressed',selected);
+    const footer = card.querySelector('.votes');
+    footer.replaceChildren();
+    if (reason) footer.append(icon('lock'),reason);
+    else {
+      if (selected) footer.append(icon('check'));
+      footer.append(selected?'Undo vote':'Select',element('b','',votes+' / '+n));
+    }
+  }
+  const waiting = state.players.filter(p => !p.choice);
+  const choice = games.find(g => g.id===mine().choice);
+  $('vote').classList.toggle('countdown',!!state.count);
+  $('vote').textContent = state.count ? choice.name+' starts in '+state.count+'…' :
+    n===1 ? 'Share the lobby code to invite friends.' :
+    waiting.length===1 ? 'Waiting for '+waiting[0].name+'…' :
+    !waiting.length ? 'Pick the same game to start.' :
+    choice ? 'Waiting for '+waiting.length+' more players…' : 'Select a game to vote.';
+}
+
+function addMessage(m) {
+  const log = $('chatLog');
+  const line = element('p');
+  const sender = element('b','',m.name);
+  const follow = log.scrollHeight-log.scrollTop-log.clientHeight < 38;
+  sender.style.color = palette[m.avatar];
+  line.append(sender,'  '+m.text);
+  log.append(line);
+  while (log.childElementCount > 100) log.firstElementChild.remove();
+  if (follow) log.scrollTop = log.scrollHeight;
+}

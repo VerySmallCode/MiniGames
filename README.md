@@ -3,3 +3,7 @@
 - [Snake](https://verysmallcode.github.io/MiniGames/)
 
   <img src="screenshots/snake.png" alt="Four players competing in Snake" width="320" height="180">
+
+- [Quick Draw](https://verysmallcode.github.io/MiniGames/)
+
+  <img src="screenshots/quick-draw.png" alt="Four players waiting for the signal in Quick Draw" width="320" height="180">

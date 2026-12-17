@@ -2,81 +2,85 @@
 
 ## Start here
 
-[VerySmallCode/MiniGames](https://github.com/VerySmallCode/MiniGames) currently contains Snake, a single-file browser game for friends playing on different devices over the internet. It also supports offline solo play. Read the current `index.html` before editing. Treat the checked-out code as the source of truth and update this guide when behavior or setup changes.
+[VerySmallCode/MiniGames](https://github.com/VerySmallCode/MiniGames) is a static browser game collection. Read the current `index.html` and the relevant source files below before editing. Treat the checked-out code as the source of truth. Update this guide when setup or behavior changes.
 
-- Edit **`index.html`** at the repository root. It contains the entire game. Use **`Snake.html`** for a standalone download if requested. Avoid maintaining a second copy in the repository.
-- Keep the game easy to share. Use vanilla HTML, CSS, JavaScript, Canvas 2D and native browser APIs. Preserve direct opening from disk and deployment without a build step, package installation, login, API key or dedicated game server.
-- Favor small, readable changes. This version has no SMS or data URL size budget. Prioritize readable code over reducing character count.
-- Keep the embedded Space Grotesk font and its SIL Open Font License notice intact. Avoid reformatting the large base64 font string or unrelated code.
+- Work and test locally. **Use Git only when the user explicitly requests it**, and only for the requested operations. This includes read-only checks, staging, committing, fetching, pulling, pushing, switching branches and merging.
+- When the user requests staging, run `git add -A` from the repository root to include all new files, modifications and deletions. Use `develop` for ongoing work and `main` for releases.
+- Keep vanilla HTML, CSS, JavaScript, Canvas 2D and native browser APIs. Preserve direct opening from disk with the project files together. No build, packages, accounts, API keys or dedicated game server are required.
+- Keep the Space Grotesk font embedded in `index.html` and its SIL Open Font License notice intact. Avoid reformatting the base64 data. Prefer small, readable changes.
+- Keep `README.md` minimal. Use the MiniGames title, a linked bullet per game and a 320 × 180 preview from actual gameplay under each. Keep the 16:9 PNGs in `screenshots/`.
+- If a standalone Snake download is requested, bundle the necessary sources and license into `Snake.html` for delivery. Avoid maintaining a second implementation.
 
 ## Run and publish
 
-Open `index.html` directly, or serve the repository root for local testing.
+Run `node dev.mjs` from the repository root. Open [live preview](http://127.0.0.1:8000/) in Brave. Saves to game assets reload the page and reset the session. For multiplayer testing, use [manual refresh](http://127.0.0.1:8000/?manual) in each tab. Stop a foreground server with Ctrl+C. The preview inserts the reload script only in served HTML. It binds to loopback and uses no packages.
 
-```sh
-python -m http.server 8000 --bind 127.0.0.1
-```
+Alternatively, open `index.html` directly or run `python -m http.server 8000 --bind 127.0.0.1` from the repository root. The Windows Python launcher also supports `py -m http.server 8000 --bind 127.0.0.1`. Multiplayer still needs internet access to the relay.
 
-Open [localhost:8000](http://127.0.0.1:8000/). On Windows, `py -m http.server 8000 --bind 127.0.0.1` also works if the Python launcher is installed. The HTTP server only serves files. Multiplayer still uses the external WebSocket relay.
+GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.io/MiniGames/](https://verysmallcode.github.io/MiniGames/). Use relative paths. Keep the default domain and the case-sensitive `/MiniGames/` path. Leave personal-site settings and DNS alone. After an authorized release, check the Pages deployment and reload all playing clients so they use the same version.
 
-GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.io/MiniGames/](https://verysmallcode.github.io/MiniGames/). The organization keeps the game separate from the owner's personal homepage. Keep the default Pages domain and the `/MiniGames/` project path. Leave personal-site settings and DNS alone. Use relative paths for any future local resources.
+## Architecture
 
-Edit and test locally. Use Git only when the user explicitly requests it, and only for the requested operations. This includes read-only checks, staging, committing, fetching, pulling, pushing, switching branches and merging.
+| Files | Responsibility |
+| --- | --- |
+| `index.html` | Screen markup, shared chat, dialogs, font, stylesheet and classic script order. |
+| `lobby/ui.js`, `lobby/style.css`, `lobby/arcade.svg` | Entry, avatars, icons, player lists, game cards, chat rendering and shared layout. |
+| `core/games.js` | Catalog, online player limits, name cleaning and Blob worker creation. |
+| `core/app.js` | Page lifecycle, input, active screen, worker messages, copy code, rematches and chat focus. |
+| `core/session.js` | Host clock, socket, lobby membership, votes, snapshots, kicks, timeouts and host migration. |
+| `games/snake/`, `games/quick-draw/` | Each game owns its engine, view, theme and game-specific assets. |
+| `tests/session.cjs` | Dependency-free worker tests with a simulated relay and clock. |
+| `dev.mjs` | Local development server only. |
 
-When the user requests staging, run `git add -A` from the repository root to include all new files, modifications and deletions. Use `develop` for ongoing work and `main` for releases. After an authorized deployment, check the Pages deployment and reload all playing clients so they run the same version.
+Use classic scripts with relative paths for `file://` compatibility. `createWorker()` serializes the catalog's engine factories, limits, name cleaner and `runSession` into a Blob. Keep worker functions self-contained. They cannot close over page variables. Keep simulation and networking in the worker because Brave throttles background tabs. Hidden pages skip drawing and repaint on return. A browser can still suspend a worker.
 
-## Where to make changes
+Every game must support offline solo practice. Register its ID, display name, online player range, thumbnail, engine and view in `core/games.js`. Load the scripts and stylesheet in `index.html`. Provide a matching section ID with an `.overlaySlot` for the shared results and a header with the matching `data-title`. Scope the theme to the game. Keep the shared lobby independent of each game's art.
 
-There are two JavaScript contexts inside `index.html`. Search for function names within the right block. Names such as `begin`, `input`, `clean` and `exit` appear in both.
+- Engine factories return `start`, `input`, `tick`, `delay`, `result`, `remove` and `valid`. Optional `resume` rebuilds a match after migration if it cannot continue in place. Store replicated data in `state.match`. A truthy input result requests immediate publication. Snake queues turns for its next tick.
+- View factories receive an input callback and expose `render(state, me)`, `key(key)` and `summary(match)` for solo results. Each view draws gameplay changes independently of the shared UI signature. Include new displayed state in the appropriate signature.
+- Solo starts in `ready`. The first input starts the round with `first` set to true in the engine. **Play again** sends an input without a value. Handle both initial and replay inputs without accidentally triggering a move or shot.
+- Review initialization, validation, disconnections, takeover, rematches and rendering together when changing replicated data.
 
-| Area | Entry points | Responsibility |
-| --- | --- | --- |
-| Embedded worker, `<script type="text/plain" id="engine">` | `self.onmessage`, `init`, `connect` | Owns the socket and simulation. The host worker is authoritative. |
-| Rules and clock | `stepMs`, `schedule`, `advance`, `tick`, `turn`, `fruit`, `endIfNeeded` | Movement, simultaneous collisions, apples, growth, speed and round end. |
-| Lobby and networking | `setReady`, `readyOrSync`, `receive`, `sync`, `valid`, `acceptBoard`, `maintain`, `tryTakeover` | Readiness, board replication, validation, timeouts and host migration. |
-| Main page script | `launch`, `startWorker`, `draw`, `render`, `layout`, `addMessage` | Creates a Blob worker, handles input, renders the latest snapshot and manages chat. |
+## Lobby and rounds
 
-Keep timing and networking in the worker. An earlier main-thread timer made the entire match lag when the host switched tabs in Brave. Hidden pages skip drawing and repaint on return. A browser can still suspend a tab or worker. Test this in a real browser.
+- Require a trimmed player name up to 14 characters. Names are unique within a lobby ignoring case. Offer avatar changes, **Create lobby**, **Join lobby** and **Play solo**. Solo selection lists every game automatically and never opens a socket.
+- One lobby supports 32 members and one shared match. Use an eight-character lobby code. New players can join while voting or between rounds. Joining between rounds returns everyone to the chooser. Reject duplicate names, full lobbies and active-round joins clearly. Spectator joins and concurrent matches are outside the current scope.
+- Everyone including the host votes by selecting a game. Selecting it again removes the vote. Disable incompatible games, explain the player requirement and clear invalid votes when membership changes. All members choosing the same eligible game triggers a cancellable 3, 2, 1 countdown. No second Ready step.
+- After a match, everyone must choose **Play again** for a rematch. Allow **Undo ready** during the countdown. Any player's **Back to lobby** returns everyone to selection. **Leave** exits only that player. Keep one remaining player in the lobby.
+- The host can confirm removal from the lobby roster or the in-game player list. Kicks remove a connection, without a permanent ban. The crown marks the host.
+- Keep the same chat across games, rematches and host changes. Each connected client retains its last 100 messages locally, with no replay to newcomers. Clear on exit. Limit messages to 200 characters. Use plain text for names, results and chat. Enter sends and keeps focus. Escape or clicking outside restores controls. Keep the simulation moving while typing.
 
-`render()` redraws the board, then compares a signature before rebuilding the rest of the UI. Include any new displayed state in that signature. When adding replicated state, review initialization, reset, snapshot validation, host takeover and rendering together.
+## Games
 
-## Player experience and rules
+**Snake** supports 2–4 online players or offline solo. Preserve its purple background, pixel art, four color slots and contrast. The fixed 36 × 24 grid uses an 864 × 576 canvas and 24-pixel cells. Scale proportionally, keep scores below the board and move the chat below the game at 780 px or narrower.
 
-- Ask for a player name on entry. Names are trimmed, limited to 14 characters and unique within a room ignoring case. Offer **Create room**, **Join room** and **Play solo**.
-- Support 2–4 online players. Share the eight-character room code. New players may join in the lobby or between rounds. Reject full rooms and mid-round joins clearly.
-- Every player, including the host, presses **Ready** before the first round and each rematch. Show individual status under the board and the ready count. Allow **Undo ready** until everyone is ready. Require at least two players, then automatically count down 3, 2, 1. Clear readiness for the next round.
-- Solo starts or restarts with an arrow key or swipe. It needs no WebSocket connection, multiplayer countdown or chat.
-- Center the game. Keep the logical grid fixed at **36 × 24** on every device. The canvas is 864 × 576 with 24-pixel cells. Scale it proportionally with CSS. Keep scores below the bottom wall and chat on the right, moving below the game at widths of 780 px or less.
-- Keep the pixel art, purple background, distinct snake colors and strong contrast. Use explicit dark text on light inputs and buttons. A previous inherited text color made the player name and Create room label almost invisible.
-- Arrow keys and swipes steer. Queue up to two turns and reject immediate reversals. The snake keeps moving while the player types.
-- Snakes start four cells long. Each apple gives the eater **one point and two extra segments** over successive moves. Accumulate pending growth for consecutive apples. Spawn food on unoccupied cells.
-- Every apple eaten by anyone adds 2% of the starting speed to **all** snakes. The shared interval is `max(75, 150 / (1 + 0.02 * state.apples))` milliseconds. At 50 apples speed reaches twice the initial speed. Reset speed, scores and growth for a new round.
-- Resolve moves simultaneously. Walls, occupied bodies, head swaps and multiple heads entering one cell are lethal. A tail cell is free only if it vacates that tick. Remove eliminated bodies. Last survivor wins, simultaneous elimination is a draw, and clearing the board ends the round.
+- Use arrows or swipes. Solo starts and restarts on a direction. Queue at most two turns and reject immediate reversals.
+- Reserve the multiplayer readiness row and enough room for hints on narrow screens so the board and chat stay still through elimination, results and rematches.
+- Start at four cells. Each apple gives one point and two extra segments over successive moves. Accumulate growth and spawn food on free cells. All snakes share `max(75, 150 / (1 + 0.02 * match.apples))` milliseconds per step. Reset growth, speed and scores each round.
+- Resolve moves simultaneously. Walls, bodies, head swaps and multiple heads entering a cell are lethal. Tails are free only when vacating that tick. Remove eliminated bodies. Last survivor wins, simultaneous elimination draws, and clearing the board ends play.
 
-## Networking and failover
+**Quick Draw** supports 2–32 online players. Wait for the green DRAW signal, then tap the scene or press Space. The host chooses a private 1.8–5.5 second delay. Each client times its own response against the displayed signal. The host accepts one shot per player up to 3 seconds, allowing 600 ms extra for delivery. Early shots score −1 and missed shots −2 internally. Lowest valid time wins, equal best times draw, and no valid times produces no winner. Client-reported times are for casual play.
 
-- [Konsumer Signal Worker](https://github.com/konsumer/signal-worker) broadcasts messages to other connections on the same path. The endpoint is `wss://signal.konsumer.workers.dev/ws/snake-v1-` plus the room code. GitHub Pages serves the HTML. The relay forwards messages. The host simulates the match.
-- The room path contains `v1`, while the current `hello` handshake uses **version 2** for Ready and chat compatibility. Keep these distinct. Update both the initial and retry handshakes if the protocol changes.
-- Guests send `key` and `ready` messages. The host sends full `board` snapshots. Board positions are stored as `x + y * W`, with the head at `body[0]`. Scope readiness changes to the session, epoch and round. A guest ping can wake a delayed host, but only the host clock advances play. Heartbeats run about every 1.5 seconds. The host drops silent guests after roughly 10 seconds.
-- `state.players[0]` owns the match. Preserve each player's ID and color slot `i` when reordering. On a clean host exit, the next connected player in join order takes over. On silent loss, the first candidate waits about 4.5–5 seconds, with backups staggered by 900 ms. Increment the epoch and reject stale boards.
-- Preserve the room code, round, positions, food, scores, pending growth and shared speed. Resume an interrupted active round after a three-second countdown if at least two snakes remain alive. This is a continuation, so there is no second Ready vote. Keep the room available if only one player remains.
-- Chat travels separately from snapshots. Render sender names and messages as plain text. Limit messages to 200 characters and retain the latest 100 locally. Preserve chat across rounds and host changes, and clear it on leaving. While the input is focused, arrows edit text. Enter sends and keeps focus. Escape or clicking outside restores steering.
-- Treat relay data as untrusted. Keep message validation, size limits and safe text rendering. Anyone who knows the code can connect to the relay room. The relay provides no account authentication or guaranteed uptime. Keep secrets out of the client and chat.
-- If expanding beyond four players, review `LIMIT`, spawn positions, colors, avatar artwork, lobby text, scoreboard layout and snapshot validation together.
+Quick Draw also supports offline practice. Tap or press Space to start, then react to the green signal. Show the reaction time and best valid time for this practice session. Early taps and misses give feedback without affecting the best time. Retry with Space or **Play again**. Returning to the chooser ends the session.
 
-## Verification before handoff
+Keep Quick Draw's target, scoreboard and chat at stable heights for a given viewport throughout play, results and rematches. Reserve the readiness line in each score card and scroll extra rows inside the scoreboard.
 
-Run checks relevant to the change. With Node installed, this optional syntax check parses both inline scripts from the repository root.
+## Relay and failover
 
-```sh
-node -e "const h=require('node:fs').readFileSync('index.html','utf8');const a=[...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];require('node:assert').equal(a.length,2);for(const m of a)new Function(m[1]);console.log('Both scripts parse')"
-```
+- [Konsumer Signal Worker](https://github.com/konsumer/signal-worker) broadcasts packets to other connections on the same path. Use `wss://signal.konsumer.workers.dev/ws/minigames-v1-` plus the code, with `hello` protocol 1. Old Snake rooms are separate. Initial and retry handshakes share `hello()`.
+- Treat relay data as untrusted. Keep size limits, snapshot validation and safe text rendering. The relay provides no account authentication, guaranteed uptime or protection against impersonation. Anyone with the code can connect. Keep secrets out of the client and chat.
+- The host is `state.players[0]`. It broadcasts full snapshots. Guests send choices and inputs scoped to session, epoch, round and ballot. Chat travels separately. Only the host clock advances play. Heartbeats run about every 1.5 seconds. Remove silent guests after roughly 10 seconds.
+- On clean host departure, promote the next connected player in join order. On silent loss, the first candidate waits about 4.5–5 seconds, then backups stagger by 900 ms. Increment the epoch and reject stale boards. Preserve identities, code and chat.
+- Resume active Snake after a three-second countdown if at least two snakes remain alive. Keep color slots, positions, food, scores, pending growth and shared speed. Quick Draw restarts the interrupted attempt with a fresh random delay after the countdown. Neither requires another vote.
 
-1. **Solo** — Open offline, start, eat, turn, crash and restart. Check double growth, speed reset and high contrast at different window sizes.
-2. **Lobby** — Run two to four clients using distinct names. Test one unready guest, one unready host, undo, a late arrival, a departure, a duplicate name and a fifth player. Repeat the Ready check after a round.
-3. **Gameplay** — Compare positions and scores across clients. Test rapid turns, simultaneous apples, head-on collisions, waiting after elimination and rematches.
-4. **Chat** — Send from host and guest, including text containing HTML. Verify one plain-text copy per client. Test cursor arrows, Enter, Escape, click-away steering and narrow-screen layout.
-5. **Failover** — With three or four clients, test Leave and an abrupt host disconnect separately. Check the same room and board resume, then start a rematch. Try losing the first backup as well.
-6. **Background behavior** — In Brave, switch the host to another tab while two other players keep moving. Check updates on their devices and repaint when the host returns.
+## Verification
 
-Earlier tests used Node worker threads, a local relay and simulated input. Those test helpers were separate from the game. Report what you actually ran and distinguish local checks from live browser, public relay and cross-device testing.
+Run `node tests/session.cjs` from the project root for simulated solo, voting, capacity, removal, migration, rematch and game checks. Use real browser tests for these additional cases.
+
+1. Open from disk. Exercise every game in solo mode. For Snake, check double growth, speed reset, swipes and restart. For Quick Draw, verify early shots, hits, timeouts, best time and replay. Check stable game and chat positions on desktop and narrow screens.
+2. With distinct names, try split votes, cancellation, a late arrival, duplicate names, a fifth player disabling Snake, and a 33rd player. Verify both host and guest views.
+3. Compare Snake positions and scores, rapid turns, simultaneous apples, head collisions, elimination and rematches. In Quick Draw test early shots, mistimed shots, taps, Space, ties and timeout.
+4. Send HTML-like text both ways. Verify one plain-text copy per client, the message limit, focus, cursor arrows, Escape, click-away controls and history across a game switch.
+5. Check host kicks and both voluntary and abrupt host loss. Try losing the first backup. Switch Brave tabs during play and verify the host repaints on return.
+
+Report what was actually tested. Distinguish simulated checks, browser tests, public relay tests and physical cross-device tests.

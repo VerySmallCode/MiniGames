@@ -1,0 +1,46 @@
+[data-screen="snake"]{
+  --accent:#ffcf5e;--ink:#1d1233;--cream:#fff6de;
+  color:var(--cream);background:radial-gradient(ellipse at 50% 47%,#432871 0%,#281b4b 52%,#160f2c 100%) fixed;
+}
+#snake canvas,#mark{image-rendering:pixelated;display:block;height:auto}
+#mark{width:122px}
+#frame{
+  position:relative;border:4px solid #120d25;box-shadow:0 0 0 3px #946ada,0 6px #120d25;
+  border-radius:5px;background:#1a1431;
+}
+#board{width:100%;aspect-ratio:3/2;touch-action:none}
+#snake #box{
+  color:var(--ink);background:var(--cream);border:4px solid var(--ink);
+  box-shadow:inset 0 -7px #e6caad,0 6px var(--ink),0 12px 0 #12082352;
+}
+#snake #start,[data-screen="snake"] #game #send{
+  color:var(--ink);border:3px solid var(--ink);border-radius:9px;
+  background:#a5f563;box-shadow:inset 0 -5px #63be57,inset 0 3px #d4ff97,0 3px var(--ink);
+}
+#snake #start{padding-bottom:12px}
+#snake button:focus-visible{outline-color:#52238e}
+#scores{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:15px;margin-top:18px}
+.stat{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 9px;border-bottom:3px solid var(--t);padding:0 3px 7px;font-size:16px}
+.stat canvas{width:26px}
+.stat b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat strong{font:700 19px monospace;color:var(--t)}
+/* Reserve the rematch line before it appears so the centered board stays put. */
+#game[data-room="yes"] .stat{grid-template-rows:auto 18px}
+.stat small{grid-column:1/-1;color:#ebd9ff;font-size:13px;line-height:18px}
+.stat.out{color:#ecdefa}
+.stat.out canvas{opacity:.7}
+.stat.out b{text-decoration:line-through}
+#hint{margin-top:13px;font-size:14px;line-height:19px;color:#efe2ff;text-align:center}
+[data-screen="snake"] #game #chat{background:#1e1636;border:4px solid #120d25;box-shadow:0 0 0 3px #946ada,0 6px #120d25;border-radius:5px;overflow:hidden}
+[data-screen="snake"] #game #chatTitle{background:#39265c;border-bottom:2px solid #7351a3}
+[data-screen="snake"] #message{background:#fffcf2;color:#1d1233;caret-color:#1d1233}
+[data-screen="snake"] #message::placeholder{color:#574666}
+#snake{container-type:inline-size}
+@container(max-width:610px){
+  #scores{grid-template-columns:repeat(min(2,var(--columns)),minmax(0,1fr));gap:9px}
+  .stat{font-size:14px;column-gap:6px}
+  .stat canvas{width:21px}
+}
+@container(max-width:360px){#hint{min-height:38px}}
+@media(max-width:600px){#mark{width:72px}}
+@media(max-width:390px){#mark{width:57px}}

@@ -1,0 +1,207 @@
+// Run from the project root with node tests/session.cjs. No network or browser required.
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const read = file => fs.readFileSync(file, 'utf8');
+const sources = [...read('index.html').matchAll(/<script src="([^"]+)"/g)]
+  .map(([,file]) => file)
+  .filter(file => file.startsWith('games/') || ['core/games.js','core/session.js'].includes(file));
+
+// Capture the same worker source the browser uses, including its registry.
+const source = vm.runInNewContext(sources.map(read).join('\n') + '\ncreateWorker().source', {
+  Blob: class { constructor(parts) { this.source = parts.join(''); } },
+  URL: {createObjectURL: blob => blob, revokeObjectURL() {}},
+  Worker: class { constructor(blob) { this.source = blob.source; } }
+});
+const script = new vm.Script('Math.random = () => 0.41;\n' + source);
+const clients = [], events = [], clocks = new Map();
+let now = 5000, seq = 0;
+
+// Deliver broadcasts in order. Move simulated time directly to the next deadline.
+function advance(ms = 0) {
+  const end = now + ms;
+  for (;;) {
+    while (events.length) events.shift()();
+    let next;
+    for (const task of clocks.values()) if (!next || task.at < next.at) next = task;
+    if (!next || next.at > end) break;
+    now = next.at;
+    if (next.period && !next.client.dead) next.at += next.period;
+    else clocks.delete(next.id);
+    if (!next.client.dead) next.run();
+  }
+  now = end;
+}
+
+function join(name = 'Player'+clients.length, solo = false, game = 'snake') {
+  const index = clients.length;
+  const id = 'A'.repeat(14) + String.fromCharCode(65+Math.floor(index/8),65+index%8);
+  const client = {id, chat:[]};
+  clients.push(client);
+  class Relay {
+    constructor() {
+      this.readyState = 1;
+      client.socket = this;
+      events.push(() => this.onopen());
+    }
+    send(data) {
+      for (const peer of clients) {
+        if (peer === client || peer.dead) continue;
+        events.push(() => { if (!peer.dead) peer.socket.onmessage({data}); });
+      }
+    }
+    close() { client.dead = true; }
+  }
+
+  function schedule(run, delay, period) {
+    clocks.set(++seq,{id:seq, client, run, at:now+delay, period});
+    return seq;
+  }
+  const self = {close() { client.dead = true; }};
+  script.runInNewContext({
+    self, WebSocket:Relay, performance:{now:() => now},
+    setTimeout:schedule, setInterval:(fn,ms) => schedule(fn,ms,ms),
+    clearTimeout:key => clocks.delete(key), clearInterval:key => clocks.delete(key),
+    postMessage(m) {
+      if (m.t === 'chat') client.chat.push(m.text);
+      if (m.t === 'exit') client.reason = m.msg;
+      if (m.t === 'view') {
+        client.state = structuredClone(m.state);
+        client.host = m.host;
+      }
+    }
+  });
+  client.send = (t,value,extra={}) => {
+    const {session,round,epoch,ballot} = client.state || {};
+    self.onmessage({data:{session,round,epoch,ballot,t,value,...extra}});
+    advance();
+  };
+  client.send('open',null,{me:id,name,avatar:index%8,solo,host:index===0,code:'AAAAAAAA',game});
+  return client;
+}
+
+function checkSync() {
+  const active = clients.filter(c => !c.dead);
+  assert.equal(active.filter(c => c.host).length,1);
+  for (const c of active) assert.deepEqual(c.state,active[0].state);
+}
+
+function reset() {
+  clocks.clear();
+  clients.length = 0;
+}
+
+const solo = join('Solo',true);
+assert.equal(solo.socket,undefined);
+solo.send('input',0);
+advance(750);
+assert.equal(solo.state.match.players[0].grow,1);
+advance(150);
+assert.equal(solo.state.match.players[0].body.length,6);
+advance(4000);
+assert.equal(solo.state.phase,'over');
+solo.send('input',2);
+assert.equal(solo.state.match.apples,0);
+assert.equal(solo.state.match.players[0].d,2);
+reset();
+
+const practice = join('Solo',true,'quick-draw');
+assert.equal(practice.socket,undefined);
+advance(10000);
+assert.equal(practice.state.phase,'ready');
+practice.send('input');
+assert.equal(practice.state.phase,'play');
+assert.equal(practice.state.match.times[0].ms,null);
+practice.send('input',-1);
+assert.equal(practice.state.result,'Too soon!');
+practice.send('input');
+advance(3400);
+assert.ok(practice.state.match.signal);
+practice.send('input',213);
+assert.equal(practice.state.phase,'over');
+assert.equal(practice.state.result,'213 ms');
+practice.send('input');
+advance(7000);
+assert.equal(practice.state.result,'Missed!');
+assert.equal(practice.state.round,3);
+reset();
+
+const a = join(), b = join();
+assert.match(join('PLAYER0').reason,/taken/);
+a.send('choice','snake');
+b.send('choice','snake');
+advance(1400);
+assert.equal(b.state.count,2);
+b.send('choice','quick-draw');
+advance(2000);
+assert.equal(a.state.count,0);
+const c = join(), d = join();
+for (const who of [b,c,d]) who.send('choice','snake');
+assert.equal(a.state.count,3);
+const fifth = join();
+assert.equal(a.state.count,0);
+assert.ok(a.state.players.every(p => !p.choice));
+fifth.send('choice','snake');
+assert.equal(a.state.players[4].choice,'');
+b.send('kick',null,{id:c.id});
+assert.ok(!c.dead);
+a.send('kick',null,{id:fifth.id});
+assert.match(fifth.reason,/removed/);
+
+for (const who of [a,b,c,d]) who.send('choice','snake');
+advance(3800);
+checkSync();
+assert.equal(a.state.match.apples,4);
+assert.match(join().reason,/progress/);
+c.send('chat',null,{text:'<b>hi</b>'});
+assert.equal(b.chat.length,1);
+const saved = b.state.match.players[1].body;
+a.send('leave');
+checkSync();
+assert.ok(b.host);
+assert.equal(c.state.phase,'resume');
+assert.deepEqual(c.state.match.players[0].body,saved);
+assert.equal(c.state.match.apples,4);
+advance(3001);
+assert.equal(b.state.phase,'play');
+advance(4500);
+assert.equal(c.state.phase,'over');
+for (const who of [b,c,d]) who.send('choice','snake');
+advance(3100);
+assert.equal(d.state.round,2);
+assert.equal(d.state.match.apples,0);
+b.dead = true;
+advance(5200);
+assert.ok(c.host);
+assert.equal(d.state.phase,'resume');
+advance(8000);
+assert.equal(c.state.phase,'over');
+d.send('back');
+checkSync();
+assert.equal(c.state.phase,'lobby');
+assert.deepEqual(d.chat,['<b>hi</b>']);
+reset();
+
+const group = Array.from({length:32}, () => join());
+const host = group[0];
+assert.match(join().reason,/full/);
+for (const who of group) who.send('choice','quick-draw');
+advance(3100);
+checkSync();
+assert.equal(host.state.phase,'play');
+group[2].send('input',200);
+assert.equal(host.state.match.times[2].ms,-1);
+advance(3400);
+assert.ok(host.state.match.signal);
+group.forEach((who,i) => who.send('input',300-i));
+checkSync();
+assert.equal(host.state.result,'Player31 wins!');
+group[9].send('back');
+host.dead = group[1].dead = true;
+advance(6200);
+assert.ok(group[2].host);
+advance(11000);
+assert.equal(group[2].state.players.length,30);
+checkSync();
+console.log('Solo, lobby, Snake, host migration and 32-player Quick Draw passed.');

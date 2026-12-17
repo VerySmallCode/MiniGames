@@ -1,0 +1,45 @@
+[data-screen="quick-draw"]{
+  --accent:#ffcf77;--stroke:#724036;
+  background:radial-gradient(ellipse at 50% 40%,#793835,#261622) fixed;color:#fff4d8;
+}
+[data-screen="quick-draw"] #space{display:none}
+#drawTitle,#drawSignal{font-family:Georgia,serif;font-weight:900;text-transform:uppercase;letter-spacing:-.04em}
+#drawTitle{font-size:28px;color:var(--accent)}
+#quick-draw{position:relative;overflow:hidden;border:3px solid #ffc779;border-radius:16px;background:#30172a}
+#target{
+  position:relative;width:100%;display:flex;flex-direction:column;isolation:isolate;
+  background:url(desert.svg) center/cover;aspect-ratio:16/9;min-height:260px;user-select:none;
+  transition:none;touch-action:manipulation;
+}
+#target:enabled:active{transform:none}
+#target:enabled:hover{filter:none}
+#target:focus-visible{outline-offset:-6px}
+#drawSignal{font-size:clamp(38px,7vw,100px);line-height:1;color:#521d22;text-shadow:0 3px #ffec93;pointer-events:none}
+#drawHint{position:absolute;bottom:6%;padding:7px 12px;font-size:clamp(13px,1.4vw,18px);color:#fff3db;background:#30172aea;border-radius:8px}
+#target.go{background:#64f6bd}
+#target.go #drawSignal{color:#153834;text-shadow:0 4px white}
+/* Reserve the rematch status line throughout play so the target and chat stay still. */
+#race{
+  --row:86px;--pad:14px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));
+  grid-auto-rows:var(--row);gap:8px;padding:var(--pad);overflow-y:auto;
+  height:calc(var(--row) + 2 * var(--pad));
+}
+#race div{display:grid;align-content:start;gap:4px;padding:8px 12px;border:1px solid #905644;border-radius:9px;font-size:14px}
+#game[data-room="no"] #race{grid-template-columns:repeat(2,minmax(0,1fr))}
+#game[data-room="no"] #race div{align-content:center}
+#race .mine{border-color:var(--accent)}
+#race strong{color:var(--accent);font-size:19px}
+#race b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#race small{color:#f3c9a9}
+#quick-draw #overlay{bottom:auto;width:100%;aspect-ratio:16/9;min-height:260px;background:#2e112783}
+#quick-draw #box{background:#371b25;color:#fff2d6;border:2px solid #ffa251}
+[data-screen="quick-draw"] #game #chat{background:#341e2a}
+[data-screen="quick-draw"] #message{background:#20141e}
+[data-screen="quick-draw"] #game #send{background:#ffca71;box-shadow:none}
+@media(max-width:600px){
+  #drawTitle{font-size:17px}
+  #race{--row:82px;--pad:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #race div{font-size:13px;padding:7px}
+}
+@media(max-width:390px){#game[data-room="yes"] #drawTitle{font-size:14px;max-width:60px}}
