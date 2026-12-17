@@ -1,6 +1,7 @@
 // Serialized into a Blob worker so the same files work from disk and over HTTP.
-function runSession(games, clean, limit) {
+function runSession(games, clean, limit, lobbyDirectory) {
   const endpoint = 'wss://signal.konsumer.workers.dev/ws/minigames-v1-';
+  const directoryURL = endpoint+'public';
   const protocol = 1;
   const seen = new Map(), departed = new Set();
   const validID = id => typeof id === 'string' && /^[A-HJ-NP-Z2-9]{16}$/.test(id);
@@ -11,12 +12,21 @@ function runSession(games, clean, limit) {
   const engine = () => game(state.game).rules;
   let me, name, autoName, avatar, solo, host, socket, state, timer, heartbeat, next = 0;
   let last, beat, departing, closed = false, checking = false;
+  let directory, code, listed, viaList;
 
   function send(packet) {
     if (socket?.readyState === 1) socket.send(JSON.stringify({...packet,id:me}));
   }
 
   function publish() {
+    if (host && state.listed && !solo && !state.count && state.players.length<limit &&
+        (state.phase==='lobby' || state.phase==='over')) {
+      directory ??= lobbyDirectory(directoryURL,clean,limit,false);
+      directory.update(code,state.players[0],state.players.length);
+    } else if (directory) {
+      directory.close();
+      directory = null;
+    }
     if (host && !solo) {
       last = performance.now();
       state.seq++;
@@ -27,6 +37,7 @@ function runSession(games, clean, limit) {
 
   function exit(msg = '', notify = true) {
     if (closed) return;
+    directory?.close();
     if (notify && state) send({t:host?'end':'bye', session:state.session, epoch:state.epoch});
     closed = true;
     clearTimeout(timer);
@@ -38,7 +49,7 @@ function runSession(games, clean, limit) {
 
   function init(id) {
     state = {
-      session:me, epoch:0, seq:0, round:0, ballot:0,
+      session:me, epoch:0, seq:0, round:0, ballot:0, listed:!solo && listed===true,
       players:[{id:me, name, avatar, choice:''}],
       phase:'lobby', game:'', match:null, count:0, result:''
     };
@@ -180,6 +191,7 @@ function runSession(games, clean, limit) {
     const reject = why => send({t:'reject', to:msg.id, why});
     if (msg.version !== protocol) return reject('Update MiniGames and try again.');
     if (member(msg.id)) return publish();
+    if (msg.viaList && (!state.listed || state.count)) return reject('This lobby is no longer listed.');
     if (!['lobby','over'].includes(state.phase)) return reject('Game in progress. Join between rounds.');
     if (state.players.length >= limit) return reject('This lobby is full ('+limit+' players).');
     let nick = clean(msg.name);
@@ -208,7 +220,8 @@ function runSession(games, clean, limit) {
   }
 
   function valid(s) {
-    if (!s || !validID(s.session) || !number(s.epoch) || !number(s.seq) ||
+    if (!s || !validID(s.session) || (s.listed!==undefined && typeof s.listed!=='boolean') ||
+        !number(s.epoch) || !number(s.seq) ||
         !number(s.ballot) || !number(s.round) || !number(s.count) || s.count > 3 ||
         typeof s.result !== 'string' || s.result.length > 64 ||
         !Array.isArray(s.players) || !s.players.length || s.players.length > limit) return false;
@@ -231,7 +244,7 @@ function runSession(games, clean, limit) {
     const s = msg.state;
     if (!valid(s) || s.players[0].id !== msg.id) return;
     if (state) {
-      if (s.session !== state.session || s.epoch < state.epoch) return;
+      if (s.session !== state.session || !!s.listed !== !!state.listed || s.epoch < state.epoch) return;
       const owner = state.players[0].id;
       if (s.epoch === state.epoch) {
         if (msg.id === owner) {
@@ -310,7 +323,7 @@ function runSession(games, clean, limit) {
   }
 
   function hello() {
-    send({t:'hello', name, autoName, avatar, version:protocol});
+    send({t:'hello', name, autoName, avatar, viaList, version:protocol});
   }
 
   function maintain() {
@@ -336,7 +349,7 @@ function runSession(games, clean, limit) {
     }
   }
 
-  function connect(code) {
+  function connect() {
     last = beat = performance.now();
     try { socket = new WebSocket(endpoint + code); }
     catch { return exit('Could not connect. Check your internet connection.'); }
@@ -352,11 +365,13 @@ function runSession(games, clean, limit) {
 
   self.onmessage = ({data:m}) => {
     if (closed) return;
-    if (m.t === 'open') {
-      ({me, name, avatar, solo, host} = m);
+    if (m.t === 'browse') {
+      directory = lobbyDirectory(directoryURL,clean,limit,true);
+    } else if (m.t === 'open') {
+      ({me, name, avatar, solo, host, code, listed, viaList} = m);
       autoName = !name && !solo;
       if (!name) name = solo ? 'Player' : randomName();
-      if (solo) init(m.game); else connect(m.code);
+      if (solo) init(m.game); else connect();
     } else if (m.t === 'leave') exit();
     else if (!state) return;
     else if (m.t === 'chat') chat(me, m.text, true);

@@ -1,4 +1,4 @@
-let worker, state, host, solo, me, code, activeView;
+let worker, browserWorker, state, host, solo, me, code, activeView;
 let joining = false, connecting = false, signature, noticeTimer;
 let avatar = Math.floor(Math.random()*palette.length);
 const mine = () => state.players.find(p => p.id===me);
@@ -15,16 +15,40 @@ function randomString(n) {
   return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>chars[x%32]).join('');
 }
 
+function browseRooms(open) {
+  browserWorker?.terminate();
+  browserWorker = null;
+  $('directory').hidden = !open;
+  if (!open) return;
+  showRooms([],'Looking for public lobbies…');
+  try {
+    const current = browserWorker = createWorker();
+    current.onmessage = ({data}) => {
+      if (current===browserWorker && data.t==='lobbies') showRooms(data.rooms,data.status);
+    };
+    current.onerror = () => {
+      if (current===browserWorker) showRooms([],'Could not load public lobbies.');
+    };
+    current.postMessage({t:'browse'});
+  } catch {
+    showRooms([],'Could not load public lobbies.');
+  }
+}
+
 function menu(join = false, busy = false) {
   joining = join;
   connecting = busy;
+  browseRooms(join && !busy);
+  $('publicOption').hidden = join;
+  $('listLobby').disabled = busy;
+  if (join || !busy) $('listLobby').checked = false;
   $('codeField').hidden = !join;
   $('room').required = join;
   $('error').hidden = true;
-  $('solo').parentElement.hidden = join;
+  $('solo').hidden = join;
   for (const id of ['primary','name','room','solo','avatar','shuffle']) $(id).disabled = busy;
   $('avatar').replaceChildren(avatarFace(avatar));
-  $('primary').replaceChildren(icon(join?'join':'plus'),join?'Join lobby':'Create lobby');
+  $('primary').replaceChildren(icon(join?'join':'plus'),join?'Join with code':'Create lobby');
   $('secondary').replaceChildren(icon(join?'back':'join'),join?'Back':'Join lobby');
   if (busy) {
     $('primary').textContent = join?'Joining…':'Creating…';
@@ -63,20 +87,27 @@ function exit(message = '') {
   document.title = 'MiniGames';
   menu(!!message && joining);
   if (message) fail(message);
-  $(joining?'room':'name').focus();
+  focusEntry();
 }
 
-function launch(game) {
+function focusEntry() {
+  // Leave the list in view instead of opening the on-screen keyboard over it.
+  if (joining && matchMedia('(pointer:coarse)').matches) $('refreshRooms').focus();
+  else $(joining?'room':'name').focus();
+}
+
+function launch(game,publicCode) {
   if (connecting) return;
   solo = !!game;
   host = solo || !joining;
   me = randomString(16);
-  code = solo ? '' : host ? randomString(8) : $('room').value.toUpperCase().replace(/[\s-]/g,'');
+  code = solo ? '' : host ? randomString(8) : publicCode || $('room').value.toUpperCase().replace(/[\s-]/g,'');
   if (!host && !/^[A-HJ-NP-Z2-9]{8}$/.test(code)) {
     fail('Enter the eight-character lobby code.');
     $('room').focus();
     return;
   }
+  const listed = host && !solo && $('listLobby').checked;
   menu(joining,true);
   try {
     const current = worker = createWorker();
@@ -88,6 +119,7 @@ function launch(game) {
       if (data.t === 'exit') { worker = null; exit(data.msg); return; }
       if (data.t === 'chat') return addMessage(data);
       if (data.t === 'checking') return toast('Checking the host connection…');
+      if (data.t === 'listingOffline') return toast('Public listing interrupted. Retrying…');
       if (data.t !== 'view') return;
       const previous = state?.players[0].id;
       state = data.state;
@@ -98,7 +130,8 @@ function launch(game) {
       }
       if (!document.hidden) render();
     };
-    current.postMessage({t:'open',me,name:clean($('name').value),host,solo,avatar,game,code});
+    current.postMessage({t:'open',me,name:clean($('name').value),host,solo,avatar,game,code,
+      listed,viaList:!!publicCode});
   } catch {
     exit('Could not start the game worker. Open MiniGames in a browser.');
   }
@@ -176,10 +209,11 @@ $('avatar').onclick = $('shuffle').onclick = () => {
   avatar = (avatar+1)%palette.length;
   $('avatar').replaceChildren(avatarFace(avatar));
 };
+$('refreshRooms').onclick = () => browseRooms(true);
 $('secondary').onclick = () => {
   if (connecting) return exit();
   menu(!joining);
-  $(joining?'room':'name').focus();
+  focusEntry();
 };
 $('solo').onclick = () => {
   solo = true;
@@ -218,6 +252,10 @@ addEventListener('keydown', e => {
   if (e.repeat && activeView && e.key.startsWith('Arrow')) e.preventDefault();
   if (!e.repeat && activeView?.key(e.key)) e.preventDefault();
 });
-addEventListener('pagehide', () => { if (worker) exit(); });
+addEventListener('pagehide', () => {
+  browseRooms(false);
+  if (worker) exit();
+});
+addEventListener('pageshow', () => { if (joining && !worker && !browserWorker) browseRooms(true); });
 document.addEventListener('visibilitychange', () => { if (state && !document.hidden) render(); });
 menu();

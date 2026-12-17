@@ -1,13 +1,17 @@
 const LOBBY_LIMIT = 32;
 const games = [
   {id:'snake', name:'Snake', min:2, max:4,
-    thumbnail:'screenshots/snake.png', engine:snakeEngine, view:snakeView},
+    description:'Eat apples to grow. Dodge walls, your own tail and rival snakes. The last snake alive wins.',
+    thumbnail:'lobby/thumbnails/snake.webp', engine:snakeEngine, view:snakeView},
   {id:'quick-draw', name:'Quick Draw', min:2, max:32,
+    description:'Wait for the green DRAW signal, then tap or press Space. The fastest shot wins. Shoot early and you’re out.',
     thumbnail:'games/quick-draw/desert.svg', engine:quickDrawEngine, view:quickDrawView},
   {id:'big-snake', name:'BigSnake', min:2, max:32,
-    thumbnail:'screenshots/big-snake.png', engine:snakeEngine, settings:bigSnakeArena, view:bigSnakeView},
+    description:'Cut off rivals in a huge arena. Every apple speeds up all the snakes. Be the last one alive.',
+    thumbnail:'lobby/thumbnails/big-snake.webp', engine:snakeEngine, settings:bigSnakeArena, view:bigSnakeView},
   {id:'ink-tide', name:'Ink Tide', min:2, max:8,
-    thumbnail:'screenshots/ink-tide.png', engine:tideEngine, settings:tideRules, view:tideView}
+    description:'Draw trails back to shore to claim water. Most territory wins after 2 minutes or when 75% is claimed.',
+    thumbnail:'lobby/thumbnails/ink-tide.webp', engine:tideEngine, settings:tideRules, view:tideView}
 ];
 
 function clean(value) {
@@ -20,7 +24,7 @@ function clean(value) {
 function createWorker() {
   const rules = games.map(({id,min,max,engine,settings}) =>
     `{id:${JSON.stringify(id)}, min:${min}, max:${max}, rules:(${engine})(${JSON.stringify(settings)})}`);
-  const source = `'use strict'; (${runSession})([${rules.join(',')}], ${clean}, ${LOBBY_LIMIT});`;
+  const source = `'use strict'; (${runSession})([${rules.join(',')}], ${clean}, ${LOBBY_LIMIT}, ${lobbyDirectory});`;
   const url = URL.createObjectURL(new Blob([source], {type:'text/javascript'}));
   try { return new Worker(url); }
   finally { URL.revokeObjectURL(url); }

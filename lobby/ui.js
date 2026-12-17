@@ -8,6 +8,7 @@ function element(tag, className='', text='') {
 
 const paths = {
   plus:'M12 5v14M5 12h14',
+  refresh:'M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14 1l1 2M4 13l1 2a8 8 0 0 0 14 1',
   join:'M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h12m-5-5 5 5-5 5',
   exit:'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M9 12h12m-5-5 5 5-5 5',
   pad:'M7 6h10q3 0 4 5l1 5q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-5q1-5 4-5Zm-2 5h4M7 9v4m8-1h.1m2.8-2.2h.1',
@@ -41,6 +42,38 @@ function avatarFace(i) {
   face.style.setProperty('--color',palette[i]);
   face.append(element('i'));
   return face;
+}
+
+function showRooms(rooms,status) {
+  const list = $('publicRooms');
+  $('directoryStatus').hidden = !!rooms.length;
+  $('directoryStatus').textContent = status || 'No public lobbies open right now.';
+  list.hidden = !rooms.length;
+  const existing = new Map(Array.from(list.children,row=>[row.dataset.code,row]));
+  for (const room of rooms) {
+    let row = existing.get(room.code);
+    if (!row) {
+      row = element('li');
+      row.dataset.code = room.code;
+      const label = element('div');
+      label.append(element('b'),element('small'));
+      const join = element('button','','Join');
+      join.type = 'button';
+      join.onclick = () => launch('',room.code);
+      row.append(label,join);
+      list.append(row);
+    }
+    existing.delete(room.code);
+    if (row.dataset.avatar!==String(room.avatar)) {
+      row.dataset.avatar = room.avatar;
+      row.querySelector('.face')?.remove();
+      row.prepend(avatarFace(room.avatar));
+    }
+    row.querySelector('b').textContent = room.name;
+    row.querySelector('small').textContent = room.count+' / '+LOBBY_LIMIT+' players';
+    row.querySelector('button').setAttribute('aria-label','Join '+room.name+'’s lobby');
+  }
+  for (const row of existing.values()) row.remove();
 }
 
 let pendingKick;
@@ -102,9 +135,10 @@ function buildCards(local) {
     img.alt = '';
     art.append(img);
     const info = element('span','info');
-    const seats = element('small','',local?'1 player':game.min+'–'+game.max+' players');
-    seats.prepend(icon(local?'pad':'people'));
+    const seats = element('small','',game.min+'–'+game.max+' players'+(local?' online':''));
+    seats.prepend(icon('people'));
     info.append(element('strong','',game.name),seats);
+    if (local) info.append(element('span','description',game.description));
     card.append(art,info);
     if (!local) card.append(element('span','votes'));
     card.onclick = () => {
@@ -124,6 +158,7 @@ function showChooser(local) {
   $('pickTitle').textContent = local?'Play solo':'Choose a game';
   $('pickHelp').hidden = $('vote').hidden = local;
   $('code').textContent = code;
+  $('share').querySelector('span').textContent = !local && state.listed ? 'Public lobby' : 'Lobby code';
   buildCards(local);
 }
 

@@ -27,6 +27,18 @@
       <input id="name" maxlength="14" placeholder="Random if blank" autocomplete="off" spellcheck="false">
       <button type="button" id="shuffle" title="Change avatar" aria-label="Shuffle avatar" data-icon="dice"></button>
     </div>
+    <label id="publicOption">
+      <span>Public lobby<small>Show your name and let anyone join.</small></span>
+      <input type="checkbox" id="listLobby" role="switch" autocomplete="off">
+    </label>
+    <section id="directory" aria-labelledby="publicTitle" hidden>
+      <div class="directoryHead">
+        <h2 id="publicTitle" data-icon="people">Public lobbies</h2>
+        <button type="button" id="refreshRooms" aria-label="Refresh public lobbies" title="Refresh" data-icon="refresh"></button>
+      </div>
+      <p id="directoryStatus" role="status"></p>
+      <ul id="publicRooms"></ul>
+    </section>
     <div id="codeField" hidden>
       <label for="room">Lobby code</label>
       <input id="room" maxlength="12" placeholder="Enter lobby code" autocomplete="off" spellcheck="false">
@@ -34,7 +46,7 @@
     <p id="error" role="alert" hidden></p>
     <button id="primary" class="action"></button>
     <button type="button" id="secondary" class="action secondary"></button>
-    <div class="divider"><button type="button" id="solo" data-icon="pad">Play solo</button></div>
+    <button type="button" id="solo" class="action" data-icon="pad">Play solo</button>
   </form>
 </main>
 <main id="hub" hidden>
@@ -152,6 +164,7 @@
 <script src="games/ink-tide/engine.js"></script>
 <script src="games/ink-tide/view.js"></script>
 <script src="core/games.js"></script>
+<script src="core/directory.js"></script>
 <script src="core/session.js"></script>
 <script src="lobby/ui.js"></script>
 <script src="core/app.js"></script>

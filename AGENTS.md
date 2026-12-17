@@ -5,10 +5,11 @@
 [VerySmallCode/MiniGames](https://github.com/VerySmallCode/MiniGames) is a static browser game collection. Read the current `index.html` and the relevant source files below before editing. Treat the checked-out code as the source of truth. Update this guide when setup or behavior changes.
 
 - Work and test locally. **Use Git only when the user explicitly requests it**, and only for the requested operations. This includes read-only checks, staging, committing, fetching, pulling, pushing, switching branches and merging.
-- When the user requests staging, run `git add -A` from the repository root to include all new files, modifications and deletions. Use `develop` for ongoing work and `main` for releases.
+- When the user requests staging or a push, run `git add -A` from the repository root to include all new files, modifications and deletions. For a push, commit all pending changes first, then push to the requested branch. Use `develop` for ongoing work and `main` for releases.
 - Keep vanilla HTML, CSS, JavaScript, Canvas 2D and native browser APIs. Preserve direct opening from disk with the project files together. No build, packages, accounts, API keys or dedicated game server are required.
 - Keep the Space Grotesk font embedded in `index.html` and its SIL Open Font License notice intact. Avoid reformatting the base64 data. Prefer small, readable changes.
 - Keep `README.md` minimal. Use the MiniGames title, a linked bullet per game and a 320 × 180 preview from actual gameplay under each. Keep the 16:9 PNGs in `screenshots/`.
+- For solo and multiplayer cards, crop gameplay previews to 16:9 and save them as 640 × 360 WebP files in `lobby/thumbnails/` (quality 80). Keep the full-size PNGs for the README. Quick Draw uses its small desert SVG directly.
 - If a standalone Snake download is requested, bundle the necessary sources and license into `Snake.html` for delivery. Avoid maintaining a second implementation.
 
 ## Run and publish
@@ -28,13 +29,14 @@ GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.i
 | `core/games.js` | Catalog, online player limits, name cleaning and Blob worker creation. |
 | `core/app.js` | Page lifecycle, input, active screen, worker messages, copy code, rematches and chat focus. |
 | `core/session.js` | Host clock, socket, lobby membership, votes, snapshots, kicks, timeouts and host migration. |
+| `core/directory.js` | Worker-side public lobby discovery, listing updates, expiry and reconnection. |
 | `games/snake/`, `games/quick-draw/`, `games/big-snake/`, `games/ink-tide/` | Game engines, views, themes and assets. BigSnake uses Snake's engine. Both BigSnake and Ink Tide share Snake's arrow and swipe controls. |
 | `tests/session.cjs` | Dependency-free worker tests with a simulated relay and clock. |
 | `dev.mjs` | Local development server only. |
 
 Use classic scripts with relative paths for `file://` compatibility. `createWorker()` serializes the catalog's engine factories, limits, name cleaner and `runSession` into a Blob. Keep worker functions self-contained. They cannot close over page variables. Keep simulation and networking in the worker because Brave throttles background tabs. Hidden pages skip drawing and repaint on return. A browser can still suspend a worker.
 
-Every game must support offline solo practice. Register its ID, display name, online player range, thumbnail, engine and view in `core/games.js`. Load the scripts and stylesheet in `index.html`. Provide a matching section ID with an `.overlaySlot` for the shared results and a header with the matching `data-title`. Scope the theme to the game. Keep the shared lobby independent of each game's art.
+Every game must support offline solo practice. Register its ID, display name, online player range, short multiplayer description, thumbnail, engine and view in `core/games.js`. Solo cards show the online range and explain how to play and win against other players. Load the scripts and stylesheet in `index.html`. Provide a matching section ID with an `.overlaySlot` for the shared results and a header with the matching `data-title`. Scope the theme to the game. Keep the shared lobby independent of each game's art.
 
 - Engine factories return `start`, `input`, `tick`, `delay`, `result`, `remove` and `valid`. Optional `resume` rebuilds a match after migration if it cannot continue in place. Store replicated data in `state.match`. A truthy input result requests immediate publication. Snake queues turns for its next tick.
 - View factories receive an input callback and expose `render(state, me)`, `key(key)` and `summary(match)` for solo results. Each view draws gameplay changes independently of the shared UI signature. Include new displayed state in the appropriate signature.
@@ -44,6 +46,7 @@ Every game must support offline solo practice. Register its ID, display name, on
 ## Lobby and rounds
 
 - Player names are optional. Trim typed names and limit them to 14 characters. **Create lobby** and **Join lobby** assign a random name when blank. The host adds a numeric suffix to resolve generated name collisions and rejects duplicate typed names, ignoring case. Keep avatar changes available. **Play solo** uses `Player` locally when blank. Leave the input empty in both cases. Solo selection lists every game automatically and never opens a socket.
+- Lobbies default to private. Turn on **Public lobby** before creating one to list it. **Join lobby** shows open public lobbies and a separate code field. Selecting **Join** on a row bypasses the field. Keep code entry available even when discovery is unavailable. Reset the switch after leaving.
 - One lobby supports 32 members and one shared match. Use an eight-character lobby code. New players can join while voting or between rounds. Joining between rounds returns everyone to the chooser. Reject duplicate names, full lobbies and active-round joins clearly. Spectator joins and concurrent matches are outside the current scope.
 - Everyone including the host votes by selecting a game. Selecting it again removes the vote. Disable incompatible games, explain the player requirement and clear invalid votes when membership changes. All members choosing the same eligible game triggers a cancellable 3, 2, 1 countdown. No second Ready step.
 - After a match, everyone must choose **Play again** for a rematch. Allow **Undo ready** during the countdown. Any player's **Back to lobby** returns everyone to selection. **Leave** exits only that player. Keep one remaining player in the lobby.
@@ -75,6 +78,7 @@ Keep Quick Draw's target, scoreboard and chat at stable heights for a given view
 ## Relay and failover
 
 - [Konsumer Signal Worker](https://github.com/konsumer/signal-worker) broadcasts packets to other connections on the same path. Use `wss://signal.konsumer.workers.dev/ws/minigames-v1-` plus the code, with `hello` protocol 1. Old Snake rooms are separate. Initial and retry handshakes share `hello()`.
+- The public directory uses the separate `minigames-v1-public` path. Only browsers on the join screen and hosts of joinable public lobbies connect. Public listings disclose the code, host name, avatar and player count. Never send private lobby codes, chat, rosters or game state to this channel. Preserve the `listed` flag across host changes. Withdraw during countdown, play, host exit or when full. Advertise roughly every four seconds and expire silent listings after twelve seconds.
 - Treat relay data as untrusted. Keep size limits, snapshot validation and safe text rendering. The relay provides no account authentication, guaranteed uptime or protection against impersonation. Anyone with the code can connect. Keep secrets out of the client and chat.
 - The host is `state.players[0]`. It broadcasts full snapshots. Guests send choices and inputs scoped to session, epoch, round and ballot. Chat travels separately. Only the host clock advances play. Heartbeats run about every 1.5 seconds. Remove silent guests after roughly 10 seconds.
 - On clean host departure, promote the next connected player in join order. On silent loss, the first candidate waits about 4.5–5 seconds, then backups stagger by 900 ms. Increment the epoch and reject stale boards. Preserve identities, code and chat.
@@ -86,6 +90,7 @@ Run `node tests/session.cjs` from the project root for simulated solo, voting, c
 
 1. Open from disk. Exercise every game in solo mode. For Snake, check double growth, speed reset, swipes and restart. For Quick Draw, verify early shots, hits, timeouts, best time and replay. Check stable game and chat positions on desktop and narrow screens.
 2. With distinct names, try split votes, cancellation, a late arrival, duplicate names, a fifth player disabling Snake, and a 33rd player. Verify both host and guest views.
+   Check public discovery, one-click joins, private code entry, and listing removal and return around a match and host handoff.
 3. Compare Snake positions and scores, rapid turns, simultaneous apples, head collisions, elimination and rematches. In Quick Draw test early shots, mistimed shots, taps, Space, ties and timeout.
 4. Send HTML-like text both ways. Verify one plain-text copy per client, the message limit, focus, cursor arrows, Escape, click-away controls and history across a game switch.
 5. Check host kicks and both voluntary and abrupt host loss. Try losing the first backup. Switch Brave tabs during play and verify the host repaints on return.

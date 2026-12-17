@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(file, 'utf8');
 const sources = [...read('index.html').matchAll(/<script src="([^"]+)"/g)]
   .map(([,file]) => file)
-  .filter(file => file.startsWith('games/') || ['core/games.js','core/session.js'].includes(file));
+  .filter(file => file.startsWith('games/') || file.startsWith('core/') && file!=='core/app.js');
 
 // Capture the same worker source the browser uses, including its registry.
 const source = vm.runInNewContext(sources.map(read).join('\n') + '\ncreateWorker().source', {
@@ -34,24 +34,33 @@ function advance(ms = 0) {
   now = end;
 }
 
-function join(name = 'Player'+clients.length, solo = false, game = 'snake') {
+function join(name = 'Player'+clients.length, solo = false, game = 'snake', options = {}) {
   const index = clients.length;
   const id = 'A'.repeat(14) + String.fromCharCode(65+Math.floor(index/8),65+index%8);
-  const client = {id, chat:[]};
+  const client = {id, chat:[], sockets:new Map()};
   clients.push(client);
   class Relay {
-    constructor() {
-      this.readyState = 1;
-      client.socket = this;
-      events.push(() => this.onopen());
+    constructor(url) {
+      this.url = url;
+      this.readyState = 0;
+      client.sockets.set(url,this);
+      if (!url.endsWith('-public')) client.socket = this;
+      events.push(() => {
+        if (this.readyState===0) { this.readyState = 1; this.onopen(); }
+      });
     }
     send(data) {
       for (const peer of clients) {
-        if (peer === client || peer.dead) continue;
-        events.push(() => { if (!peer.dead) peer.socket.onmessage({data}); });
+        const other = peer.sockets.get(this.url);
+        if (peer === client || peer.dead || other?.readyState!==1) continue;
+        events.push(() => { if (!peer.dead && other.readyState===1) other.onmessage({data}); });
       }
     }
-    close() { client.dead = true; }
+    close() {
+      this.readyState = 3;
+      client.sockets.delete(this.url);
+      this.onclose?.();
+    }
   }
 
   function schedule(run, delay, period) {
@@ -64,6 +73,7 @@ function join(name = 'Player'+clients.length, solo = false, game = 'snake') {
     setTimeout:schedule, setInterval:(fn,ms) => schedule(fn,ms,ms),
     clearTimeout:key => clocks.delete(key), clearInterval:key => clocks.delete(key),
     postMessage(m) {
+      if (m.t === 'lobbies') client.rooms = structuredClone(m.rooms);
       if (m.t === 'chat') client.chat.push(m.text);
       if (m.t === 'exit') client.reason = m.msg;
       if (m.t === 'view') {
@@ -77,7 +87,8 @@ function join(name = 'Player'+clients.length, solo = false, game = 'snake') {
     self.onmessage({data:{session,round,epoch,ballot,t,value,...extra}});
     advance();
   };
-  client.send('open',null,{me:id,name,avatar:index%8,solo,host:index===0,code:'AAAAAAAA',game});
+  if (options.browse) client.send('browse');
+  else client.send('open',null,{me:id,name,avatar:index%8,solo,host:index===0,code:'AAAAAAAA',game,...options});
   return client;
 }
 
@@ -91,6 +102,60 @@ function reset() {
   clocks.clear();
   clients.length = 0;
 }
+
+const privateHost = join('Private');
+const publicHost = join('Public',false,'',{host:true,listed:true,code:'BBBBBBBB'});
+const browser = join('',false,'',{browse:true});
+advance(1500);
+assert.equal(privateHost.sockets.size,1);
+assert.deepEqual(browser.rooms,[{code:'BBBBBBBB',name:'Public',count:1,avatar:1}]);
+const browseSocket = [...browser.sockets.values()][0];
+for (const data of ['bad JSON', 'x'.repeat(257), '{"t":"gone","code":"?"}',
+  '{"t":"room","code":"ZZZZZZZZ","count":32,"avatar":1,"name":"Full"}']) {
+  browseSocket.onmessage({data});
+}
+assert.equal(browser.rooms.length,1);
+assert.match(join('Stale',false,'',{viaList:true}).reason,/no longer listed/);
+const publicGuest = join('Guest',false,'',{viaList:true,code:browser.rooms[0].code});
+assert.equal(browser.rooms[0].count,2);
+assert.equal(publicGuest.sockets.size,1);
+browseSocket.close();
+assert.deepEqual(browser.rooms,[]);
+advance(6000);
+assert.equal(browser.rooms[0].count,2);
+const listingSocket = [...publicHost.sockets.values()].find(s=>s!==publicHost.socket);
+listingSocket.close();
+publicGuest.send('chat',null,{text:'Still here'});
+assert.deepEqual(publicHost.chat,['Still here']);
+advance(5000);
+assert.equal(publicHost.sockets.size,2);
+publicHost.send('choice','snake');
+publicGuest.send('choice','snake');
+assert.deepEqual(browser.rooms,[]);
+advance(3100);
+assert.equal(publicGuest.state.phase,'play');
+assert.deepEqual(browser.rooms,[]);
+advance(6000);
+assert.equal(publicGuest.state.phase,'over');
+assert.equal(browser.rooms[0].count,2);
+publicHost.send('leave');
+assert.equal(browser.rooms[0].name,'Guest');
+assert.equal(browser.rooms[0].count,1);
+publicGuest.dead = true;
+advance(14000);
+assert.deepEqual(browser.rooms,[]);
+privateHost.send('leave');
+browser.send('leave');
+reset();
+
+const listedHost = join('Listed',false,'',{listed:true});
+const finder = join('',false,'',{browse:true});
+for (let i=1;i<32;i++) join();
+assert.equal(listedHost.state.players.length,32);
+assert.deepEqual(finder.rooms,[]);
+clients.at(-1).send('leave');
+assert.equal(finder.rooms[0].count,31);
+reset();
 
 const solo = join('',true);
 assert.equal(solo.state.players[0].name,'Player');
@@ -388,4 +453,4 @@ assert.ok(group[2].host);
 advance(11000);
 assert.equal(group[2].state.players.length,30);
 checkSync();
-console.log('Solo, lobby, Snake, host migration, 8-player Ink Tide, 32-player BigSnake and Quick Draw passed.');
+console.log('Solo, lobby discovery, Snake, host migration, 8-player Ink Tide, 32-player BigSnake and Quick Draw passed.');
