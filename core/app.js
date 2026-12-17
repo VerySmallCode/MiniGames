@@ -1,4 +1,4 @@
-let worker, state, host, solo, me, code, nameValue, activeView;
+let worker, state, host, solo, me, code, activeView;
 let joining = false, connecting = false, signature, noticeTimer;
 let avatar = Math.floor(Math.random()*palette.length);
 const mine = () => state.players.find(p => p.id===me);
@@ -98,7 +98,7 @@ function launch(game) {
       }
       if (!document.hidden) render();
     };
-    current.postMessage({t:'open',me,name:nameValue,host,solo,avatar,game,code});
+    current.postMessage({t:'open',me,name:clean($('name').value),host,solo,avatar,game,code});
   } catch {
     exit('Could not start the game worker. Open MiniGames in a browser.');
   }
@@ -170,8 +170,6 @@ function render() {
 
 $('entry').onsubmit = e => {
   e.preventDefault();
-  nameValue = clean($('name').value);
-  if (!nameValue) { fail('Enter a player name.'); $('name').focus(); return; }
   launch('');
 };
 $('avatar').onclick = $('shuffle').onclick = () => {
@@ -181,11 +179,9 @@ $('avatar').onclick = $('shuffle').onclick = () => {
 $('secondary').onclick = () => {
   if (connecting) return exit();
   menu(!joining);
-  $(joining && clean($('name').value)?'room':'name').focus();
+  $(joining?'room':'name').focus();
 };
 $('solo').onclick = () => {
-  nameValue = clean($('name').value);
-  if (!nameValue) { fail('Enter a player name.'); $('name').focus(); return; }
   solo = true;
   code = '';
   showChooser(true);

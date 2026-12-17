@@ -5,9 +5,11 @@ import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = await realpath(fileURLToPath(new URL('.', import.meta.url)));
 const host = '127.0.0.1';
 const port = 8000;
+const preview = `http://${host}:${port}/`;
+console.log('Starting MiniGames preview...');
+const root = await realpath(fileURLToPath(new URL('.', import.meta.url)));
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml',
@@ -23,23 +25,28 @@ function isAsset(name) {
     !name.split(/[\\/]/).some(part => part.startsWith('.') || part === 'node_modules');
 }
 
-watch(root, { recursive: true }, (_, name) => {
+function printLinks() {
+  console.log(`  Live preview     ${preview}`);
+  console.log(`  Manual refresh   ${preview}?manual`);
+}
+
+function onChange(_, name) {
   if (!name || !isAsset(name)) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
     revision = Date.now();
     for (const client of clients) client.write(`data: ${revision}\n\n`);
   }, 150);
-});
+}
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.headers.host !== `${host}:${port}` || req.method !== 'GET') {
     res.writeHead(403).end();
     return;
   }
   try {
-    const url = new URL(req.url, `http://${host}:${port}`);
+    const url = new URL(req.url, preview);
     if (url.pathname === '/_reload') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
       res.write(`data: ${revision}\n\n`);
@@ -67,4 +74,24 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(port, host, () => console.log(`MiniGames preview at http://${host}:${port}/`));
+});
+
+server.on('error', async error => {
+  if (error.code !== 'EADDRINUSE') throw error;
+  const html = await fetch(preview, { redirect: 'error', signal: AbortSignal.timeout(2000) })
+    .then(response => response.ok ? response.text() : '')
+    .catch(() => '');
+  if (html.includes('<title>MiniGames</title>') && html.includes("new EventSource('/_reload')")) {
+    console.log('MiniGames is already running.');
+    printLinks();
+    return;
+  }
+  console.error(`Port ${port} is busy. Stop the service using it and try again.`);
+  process.exitCode = 1;
+});
+
+server.listen(port, host, () => {
+  watch(root, { recursive: true }, onChange);
+  printLinks();
+  console.log('Ctrl+click a link in VS Code to open it. Press Ctrl+C to stop the server.');
+});

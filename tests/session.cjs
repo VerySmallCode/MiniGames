@@ -92,7 +92,8 @@ function reset() {
   clients.length = 0;
 }
 
-const solo = join('Solo',true);
+const solo = join('',true);
+assert.equal(solo.state.players[0].name,'Player');
 assert.equal(solo.socket,undefined);
 solo.send('input',0);
 advance(750);
@@ -125,6 +126,17 @@ practice.send('input');
 advance(7000);
 assert.equal(practice.state.result,'Missed!');
 assert.equal(practice.state.round,3);
+reset();
+
+// The fixed random source gives everyone the same name before the host resolves collisions.
+const unnamed = join('');
+for (let i=1; i<32; i++) join('');
+const names = unnamed.state.players.map(p => p.name);
+assert.equal(names.length,32);
+assert.match(names[0],/^[A-Z][a-z]+ [A-Z][a-z]+$/);
+assert.ok(names.every(name => name.length > 0 && name.length <= 14));
+assert.equal(new Set(names.map(name => name.toLowerCase())).size,32);
+checkSync();
 reset();
 
 const a = join(), b = join();
@@ -183,6 +195,74 @@ assert.equal(c.state.phase,'lobby');
 assert.deepEqual(d.chat,['<b>hi</b>']);
 reset();
 
+const bigSolo = join('Solo',true,'big-snake');
+assert.equal(bigSolo.socket,undefined);
+assert.equal(bigSolo.state.phase,'ready');
+assert.equal(bigSolo.state.match.food.length,16);
+bigSolo.send('input',0);
+advance(750);
+assert.equal(bigSolo.state.match.players[0].score,1);
+advance(150);
+assert.equal(bigSolo.state.match.players[0].body.length,10);
+advance(8000);
+assert.equal(bigSolo.state.phase,'over');
+bigSolo.send('input',2);
+assert.equal(bigSolo.state.match.players[0].d,2);
+assert.equal(bigSolo.state.match.apples,0);
+reset();
+
+const arena = Array.from({length:32}, () => join());
+for (const who of arena) who.send('choice','big-snake');
+advance(3000);
+checkSync();
+const initial = arena[0].state.match;
+assert.equal(new Set(initial.players.map(p => Math.floor(p.body[0]/96))).size,32);
+assert.equal(new Set([...initial.food,...initial.players.flatMap(p => p.body)]).size,32*9);
+advance(900);
+checkSync();
+const crowded = arena[0].state.match;
+assert.equal(crowded.food.length,32);
+assert.ok(crowded.players.every(p => p.alive && p.score===1 && p.body.length===10));
+arena[0].send('leave');
+assert.equal(arena[1].state.phase,'resume');
+assert.equal(arena[1].state.match.starters,32);
+assert.deepEqual(arena[1].state.match.players,crowded.players.slice(1));
+advance(3000);
+arena[31].send('input',3);
+advance(150);
+assert.equal(arena[1].state.match.players.at(-1).d,3);
+checkSync();
+advance(15000);
+assert.equal(arena[1].state.phase,'over');
+for (const who of arena.slice(1)) who.send('choice','big-snake');
+advance(3000);
+assert.equal(arena[1].state.phase,'play');
+assert.equal(arena[1].state.match.apples,0);
+checkSync();
+reset();
+
+// A long late-game snake can take a valid board beyond the old packet limit.
+const duo = [join(),join()];
+for (const who of duo) who.send('choice','big-snake');
+advance(3000);
+const dense = structuredClone(duo[0].state);
+dense.seq++;
+const long = dense.match.players[0];
+long.body = Array.from({length:4000},(_,n) => Math.floor(n/96)*96 +
+  (Math.floor(n/96)%2 ? 95-n%96 : n%96));
+long.score = dense.match.apples = (long.body.length-8)/2;
+dense.match.players[1].body = Array.from({length:8},(_,n) => 4500+n);
+dense.match.food = Array.from({length:16},(_,n) => 4800+n);
+const packet = () => JSON.stringify({t:'state',id:duo[0].id,state:dense});
+assert.ok(packet().length > 16000);
+duo[1].socket.onmessage({data:packet()});
+assert.deepEqual(duo[1].state,dense);
+dense.seq++;
+dense.match.food[0] = 96*54;
+duo[1].socket.onmessage({data:packet()});
+assert.equal(duo[1].state.seq,dense.seq-1);
+reset();
+
 const group = Array.from({length:32}, () => join());
 const host = group[0];
 assert.match(join().reason,/full/);
@@ -204,4 +284,4 @@ assert.ok(group[2].host);
 advance(11000);
 assert.equal(group[2].state.players.length,30);
 checkSync();
-console.log('Solo, lobby, Snake, host migration and 32-player Quick Draw passed.');
+console.log('Solo, lobby, Snake, host migration, 32-player BigSnake and Quick Draw passed.');

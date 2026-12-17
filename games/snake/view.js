@@ -1,3 +1,27 @@
+function snakeControls(canvas, input) {
+  let touch;
+  canvas.onpointerdown = e => {
+    touch = [e.clientX,e.clientY];
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointerup = e => {
+    if (!touch) return;
+    const x = e.clientX-touch[0], y = e.clientY-touch[1];
+    touch = null;
+    if (Math.max(Math.abs(x),Math.abs(y)) > 12) {
+      input(Math.abs(x)>Math.abs(y) ? (x>0?0:2) : (y>0?1:3));
+    }
+  };
+  canvas.onpointercancel = () => { touch = null; };
+  const keys = ['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'];
+  return code => {
+    const d = keys.indexOf(code);
+    if (d < 0) return false;
+    input(d);
+    return true;
+  };
+}
+
 function snakeView(input) {
   const W=36, H=24, ctx=id=>$(id).getContext('2d');
   const ink='#160e29',colors=[
@@ -56,22 +80,6 @@ function snakeView(input) {
    sprite(g,x-6,y-7,['.......##..##','.....##.###g#','.....#b##gg#.','......#b###..','..####.#####.','.#rrr###rrr#.','#rwwrrrrrrrd#','#rwrrrrrrrrd#','#rrrrrrrrrrd#','#rrrrrrrrrdd#','#drrrrrrrddm#','.#ddrrrdddm#.','..#mmdddmm#..','...###.###...'],{'#':ink,r:'#ff5566',w:'#ffedd5',d:'#dc2c51',m:'#a62558',g:'#aef361',b:'#ffc87a'});
   }
 
-  let touch;
-  const canvas = $('board');
-  canvas.onpointerdown = e => {
-    touch = [e.clientX,e.clientY];
-    canvas.setPointerCapture(e.pointerId);
-  };
-  canvas.onpointerup = e => {
-    if (!touch) return;
-    const x = e.clientX-touch[0], y = e.clientY-touch[1];
-    touch = null;
-    if (Math.max(Math.abs(x),Math.abs(y)) > 12) {
-      input(Math.abs(x)>Math.abs(y) ? (x>0?0:2) : (y>0?1:3));
-    }
-  };
-  canvas.onpointercancel = () => { touch = null; };
-
   // Fixed 36 × 24 cells. CSS scales the board without changing the map.
   const board = ctx('board'), size = 24;
   const tile = document.createElement('canvas');
@@ -120,7 +128,6 @@ function snakeView(input) {
     }
   }
 
-  const keys = ['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'];
   let previous = '';
   function render(s, me) {
     const players = s.match.players.map(p => ({...p, ...s.players.find(m => m.id === p.id)}));
@@ -154,10 +161,6 @@ function snakeView(input) {
       'Arrow keys or swipe to steer';
   }
 
-  return {render, summary:match => 'Apples collected · '+match.players[0].score, key(code) {
-    const d = keys.indexOf(code);
-    if (d < 0) return false;
-    input(d);
-    return true;
-  }};
+  return {render, summary:match => 'Apples collected · '+match.players[0].score,
+    key:snakeControls($('board'),input)};
 }

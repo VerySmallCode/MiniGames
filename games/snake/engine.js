@@ -1,19 +1,23 @@
 // Runs in the session worker. Only replicated data belongs in the match.
-function snakeEngine() {
-  const width = 36, cells = width * 24;
+function snakeEngine({
+  width = 36, height = 24, length = 4, minFood = 1,
+  spawn = [[7,5,0], [28,18,2], [7,20,0], [28,3,2]]
+} = {}) {
+  const cells = width * height;
   const dirs = [1, width, -1, -width];
-  const spawn = [[7,5,0], [28,18,2], [7,20,0], [28,3,2]];
   const queues = new Map();
 
   function start(members, solo) {
     queues.clear();
     const players = members.map(({id}, i) => {
-      const [x,y,d] = solo ? [17,12,0] : spawn[i];
-      const body = Array.from({length:4}, (_, j) => x + y*width - j*dirs[d]);
+      const [x,y,d] = solo ? [width/2-1,height/2,0] : spawn[i];
+      const body = Array.from({length}, (_, j) => x + y*width - j*dirs[d]);
       return {id, i, body, d, alive:true, score:0, grow:0};
     });
     const food = players.map(p => p.body[0] + 5*dirs[p.d]);
-    return {players, food, apples:0};
+    const match = {players, food, apples:0, starters:players.length};
+    fruit(match);
+    return match;
   }
 
   function input(match, id, d, first) {
@@ -31,11 +35,12 @@ function snakeEngine() {
   }
 
   function fruit({players, food}) {
-    if (food.length >= players.length) return;
+    const target = Math.max(minFood, players.length);
+    if (food.length >= target) return;
     const used = new Set([...food, ...players.flatMap(p => p.body)]);
     const empty = [];
     for (let i=0; i<cells; i++) if (!used.has(i)) empty.push(i);
-    while (food.length < players.length && empty.length) {
+    while (food.length < target && empty.length) {
       food.push(empty.splice(Math.floor(Math.random()*empty.length), 1)[0]);
     }
   }
@@ -84,7 +89,7 @@ function snakeEngine() {
   function remove(match, id) {
     queues.delete(id);
     match.players = match.players.filter(p => p.id !== id);
-    match.food.length = Math.min(match.food.length, match.players.length);
+    match.food.length = Math.min(match.food.length, Math.max(minFood, match.players.length));
   }
 
   function valid(match, members) {
@@ -96,10 +101,11 @@ function snakeEngine() {
       return true;
     }
     return match && Array.isArray(match.players) && match.players.length === members.length &&
+      within(match.starters ?? members.length, spawn.length+1) && (match.starters ?? members.length) >= members.length &&
       within(match.apples, 1000000) && Array.isArray(match.food) &&
-      match.food.length <= members.length && match.food.every(free) &&
+      match.food.length <= Math.max(minFood, members.length) && match.food.every(free) &&
       match.players.every(p => p && members.some(m => m.id === p.id) &&
-        within(p.i, 4) && within(p.d, 4) && within(p.score, match.apples+1) &&
+        within(p.i, spawn.length) && within(p.d, 4) && within(p.score, match.apples+1) &&
         within(p.grow, cells+1) && Array.isArray(p.body) && p.body.length <= cells &&
         p.alive === (p.body.length > 0) && p.body.every(free)) &&
       new Set(match.players.map(p => p.id)).size === members.length &&
@@ -107,5 +113,6 @@ function snakeEngine() {
   }
 
   return {start, input, tick, result, remove, valid,
-    delay: match => Math.max(75, 150 / (1 + 0.02 * match.apples))};
+    // Scale acceleration in large arenas so the first wave of apples doesn't double the speed.
+    delay: match => Math.max(75, 150 / (1 + 0.02 * match.apples / Math.max(1, (match.starters ?? 4)/4)))};
 }

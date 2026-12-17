@@ -3,7 +3,9 @@ const games = [
   {id:'snake', name:'Snake', min:2, max:4,
     thumbnail:'screenshots/snake.png', engine:snakeEngine, view:snakeView},
   {id:'quick-draw', name:'Quick Draw', min:2, max:32,
-    thumbnail:'games/quick-draw/desert.svg', engine:quickDrawEngine, view:quickDrawView}
+    thumbnail:'games/quick-draw/desert.svg', engine:quickDrawEngine, view:quickDrawView},
+  {id:'big-snake', name:'BigSnake', min:2, max:32,
+    thumbnail:'screenshots/big-snake.png', engine:snakeEngine, settings:bigSnakeArena, view:bigSnakeView}
 ];
 
 function clean(value) {
@@ -14,8 +16,8 @@ function clean(value) {
 
 // Classic scripts also work on file://, where module fetches can be blocked.
 function createWorker() {
-  const rules = games.map(({id,min,max,engine}) =>
-    `{id:${JSON.stringify(id)}, min:${min}, max:${max}, rules:(${engine})()}`);
+  const rules = games.map(({id,min,max,engine,settings}) =>
+    `{id:${JSON.stringify(id)}, min:${min}, max:${max}, rules:(${engine})(${JSON.stringify(settings)})}`);
   const source = `'use strict'; (${runSession})([${rules.join(',')}], ${clean}, ${LOBBY_LIMIT});`;
   const url = URL.createObjectURL(new Blob([source], {type:'text/javascript'}));
   try { return new Worker(url); }

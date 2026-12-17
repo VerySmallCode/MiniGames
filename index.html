@@ -13,16 +13,17 @@
 <link rel="stylesheet" href="lobby/style.css">
 <link rel="stylesheet" href="games/snake/style.css">
 <link rel="stylesheet" href="games/quick-draw/style.css">
+<link rel="stylesheet" href="games/big-snake/style.css">
 </head>
 <body data-screen="home">
 <div id="space" aria-hidden="true"></div>
 <main id="home">
   <h1 class="brand">Mini<span>Games</span></h1>
   <form id="entry" class="panel">
-    <label for="name">Player name</label>
+    <label for="name">Player name (optional)</label>
     <div class="field">
       <button type="button" id="avatar" title="Change avatar" aria-label="Change avatar"></button>
-      <input id="name" maxlength="14" placeholder="Enter your name" required autocomplete="off" spellcheck="false">
+      <input id="name" maxlength="14" placeholder="Random if blank" autocomplete="off" spellcheck="false">
       <button type="button" id="shuffle" title="Change avatar" aria-label="Shuffle avatar" data-icon="dice"></button>
     </div>
     <div id="codeField" hidden>
@@ -67,6 +68,7 @@
   <header class="bar">
     <canvas id="mark" data-title="snake" aria-label="Snake"></canvas>
     <strong id="drawTitle" data-title="quick-draw">Quick Draw</strong>
+    <strong id="bigTitle" data-title="big-snake">Big<span>Snake</span></strong>
     <div class="tools">
       <span id="round"></span>
       <button id="manage" title="Manage players" aria-label="Manage players" data-icon="people"></button>
@@ -90,6 +92,18 @@
       </button>
       <div id="race"></div>
       <div class="overlaySlot"></div>
+    </section>
+    <section id="big-snake" hidden>
+      <div id="bigFrame">
+        <canvas id="bigBoard" aria-label="BigSnake arena, 96 by 54 cells"></canvas>
+        <div class="overlaySlot"></div>
+      </div>
+      <div id="bigStats">
+        <span>Score <b id="bigScore"></b></span>
+        <span id="bigHint"></span>
+        <span id="bigAlive"></span>
+      </div>
+      <div id="bigScores" aria-label="Player scores"></div>
     </section>
     <div id="overlay" hidden>
       <div id="box">
@@ -118,6 +132,8 @@
 <script src="games/snake/view.js"></script>
 <script src="games/quick-draw/engine.js"></script>
 <script src="games/quick-draw/view.js"></script>
+<script src="games/big-snake/arena.js"></script>
+<script src="games/big-snake/view.js"></script>
 <script src="core/games.js"></script>
 <script src="core/session.js"></script>
 <script src="lobby/ui.js"></script>

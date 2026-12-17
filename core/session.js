@@ -9,7 +9,7 @@ function runSession(games, clean, limit) {
   const game = id => games.find(g => g.id === id);
   const member = id => state?.players.find(p => p.id === id);
   const engine = () => game(state.game).rules;
-  let me, name, avatar, solo, host, socket, state, timer, heartbeat, next = 0;
+  let me, name, autoName, avatar, solo, host, socket, state, timer, heartbeat, next = 0;
   let last, beat, departing, closed = false, checking = false;
 
   function send(packet) {
@@ -169,16 +169,27 @@ function runSession(games, clean, limit) {
     else finishIfNeeded();
   }
 
+  function randomName() {
+    const pick = words => words[Math.floor(Math.random()*words.length)];
+    const first = pick(['Neon','Lucky','Swift','Pixel','Sunny','Cosmic','Wild','Turbo','Frosty','Jolly','Bold','Chill']);
+    const last = pick(['Fox','Otter','Panda','Lynx','Wolf','Gecko','Hawk','Tiger','Frog','Koala','Raven','Shark']);
+    return first+' '+last;
+  }
+
   function join(msg, now) {
     const reject = why => send({t:'reject', to:msg.id, why});
     if (msg.version !== protocol) return reject('Update MiniGames and try again.');
     if (member(msg.id)) return publish();
     if (!['lobby','over'].includes(state.phase)) return reject('Game in progress. Join between rounds.');
     if (state.players.length >= limit) return reject('This lobby is full ('+limit+' players).');
-    const nick = clean(msg.name);
+    let nick = clean(msg.name);
     if (!nick || !avatarOK(msg.avatar)) return;
-    if (state.players.some(p => p.name.toLowerCase() === nick.toLowerCase())) {
-      return reject('That name is taken. Try another one.');
+    const taken = new Set(state.players.map(p => p.name.toLowerCase()));
+    if (taken.has(nick.toLowerCase())) {
+      if (msg.autoName !== true) return reject('That name is taken. Try another one.');
+      const base = nick.slice(0,12);
+      let suffix = 2;
+      do { nick = base + suffix++; } while (taken.has(nick.toLowerCase()));
     }
     if (state.phase === 'over') lobby();
     state.players.push({id:msg.id, name:nick, avatar:msg.avatar, choice:''});
@@ -268,7 +279,8 @@ function runSession(games, clean, limit) {
   }
 
   function receive(raw) {
-    if (closed || typeof raw !== 'string' || raw.length > 16000) return;
+    // A dense BigSnake snapshot can include all 5,184 cell indices and 32 members.
+    if (closed || typeof raw !== 'string' || raw.length > 40000) return;
     let m;
     try { m = JSON.parse(raw); } catch { return; }
     if (!m || !validID(m.id) || m.id === me) return;
@@ -298,7 +310,7 @@ function runSession(games, clean, limit) {
   }
 
   function hello() {
-    send({t:'hello', name, avatar, version:protocol});
+    send({t:'hello', name, autoName, avatar, version:protocol});
   }
 
   function maintain() {
@@ -342,6 +354,8 @@ function runSession(games, clean, limit) {
     if (closed) return;
     if (m.t === 'open') {
       ({me, name, avatar, solo, host} = m);
+      autoName = !name && !solo;
+      if (!name) name = solo ? 'Player' : randomName();
       if (solo) init(m.game); else connect(m.code);
     } else if (m.t === 'leave') exit();
     else if (!state) return;

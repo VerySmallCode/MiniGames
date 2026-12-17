@@ -13,7 +13,7 @@
 
 ## Run and publish
 
-Run `node dev.mjs` from the repository root. Open [live preview](http://127.0.0.1:8000/) in Brave. Saves to game assets reload the page and reset the session. For multiplayer testing, use [manual refresh](http://127.0.0.1:8000/?manual) in each tab. Stop a foreground server with Ctrl+C. The preview inserts the reload script only in served HTML. It binds to loopback and uses no packages.
+Run `node dev.mjs` from the repository root. In VS Code, Ctrl+click the printed [live preview](http://127.0.0.1:8000/) link. If the preview is already running, the command prints the links again and exits. Saves to game assets reload the page and reset the session. For multiplayer testing, use [manual refresh](http://127.0.0.1:8000/?manual) in each tab. Stop a foreground server with Ctrl+C. The preview inserts the reload script only in served HTML. It binds to loopback and uses no packages.
 
 Alternatively, open `index.html` directly or run `python -m http.server 8000 --bind 127.0.0.1` from the repository root. The Windows Python launcher also supports `py -m http.server 8000 --bind 127.0.0.1`. Multiplayer still needs internet access to the relay.
 
@@ -28,7 +28,7 @@ GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.i
 | `core/games.js` | Catalog, online player limits, name cleaning and Blob worker creation. |
 | `core/app.js` | Page lifecycle, input, active screen, worker messages, copy code, rematches and chat focus. |
 | `core/session.js` | Host clock, socket, lobby membership, votes, snapshots, kicks, timeouts and host migration. |
-| `games/snake/`, `games/quick-draw/` | Each game owns its engine, view, theme and game-specific assets. |
+| `games/snake/`, `games/quick-draw/`, `games/big-snake/` | Game engines, views, themes and assets. BigSnake shares Snake's engine and steering controls. |
 | `tests/session.cjs` | Dependency-free worker tests with a simulated relay and clock. |
 | `dev.mjs` | Local development server only. |
 
@@ -43,7 +43,7 @@ Every game must support offline solo practice. Register its ID, display name, on
 
 ## Lobby and rounds
 
-- Require a trimmed player name up to 14 characters. Names are unique within a lobby ignoring case. Offer avatar changes, **Create lobby**, **Join lobby** and **Play solo**. Solo selection lists every game automatically and never opens a socket.
+- Player names are optional. Trim typed names and limit them to 14 characters. **Create lobby** and **Join lobby** assign a random name when blank. The host adds a numeric suffix to resolve generated name collisions and rejects duplicate typed names, ignoring case. Keep avatar changes available. **Play solo** uses `Player` locally when blank. Leave the input empty in both cases. Solo selection lists every game automatically and never opens a socket.
 - One lobby supports 32 members and one shared match. Use an eight-character lobby code. New players can join while voting or between rounds. Joining between rounds returns everyone to the chooser. Reject duplicate names, full lobbies and active-round joins clearly. Spectator joins and concurrent matches are outside the current scope.
 - Everyone including the host votes by selecting a game. Selecting it again removes the vote. Disable incompatible games, explain the player requirement and clear invalid votes when membership changes. All members choosing the same eligible game triggers a cancellable 3, 2, 1 countdown. No second Ready step.
 - After a match, everyone must choose **Play again** for a rematch. Allow **Undo ready** during the countdown. Any player's **Back to lobby** returns everyone to selection. **Leave** exits only that player. Keep one remaining player in the lobby.
@@ -59,6 +59,8 @@ Every game must support offline solo practice. Register its ID, display name, on
 - Start at four cells. Each apple gives one point and two extra segments over successive moves. Accumulate growth and spawn food on free cells. All snakes share `max(75, 150 / (1 + 0.02 * match.apples))` milliseconds per step. Reset growth, speed and scores each round.
 - Resolve moves simultaneously. Walls, bodies, head swaps and multiple heads entering a cell are lethal. Tails are free only when vacating that tick. Remove eliminated bodies. Last survivor wins, simultaneous elimination draws, and clearing the board ends play.
 
+**BigSnake** supports 2–32 online players or offline solo. `games/big-snake/arena.js` supplies the shared Snake engine with a 96 × 54 grid, eight-cell snakes, 32 separate starting rows and a minimum of 16 apples. The worker receives these settings as JSON. Above four players, multiply the speed increase per apple by four divided by the starting player count. Keep the 75 ms minimum interval. Preserve the teal arena, lime local snake, white tracking marker and fixed-height scrollable scores. A dense board can exceed 16,000 characters, so the session accepts up to 40,000 per packet.
+
 **Quick Draw** supports 2–32 online players. Wait for the green DRAW signal, then tap the scene or press Space. The host chooses a private 1.8–5.5 second delay. Each client times its own response against the displayed signal. The host accepts one shot per player up to 3 seconds, allowing 600 ms extra for delivery. Early shots score −1 and missed shots −2 internally. Lowest valid time wins, equal best times draw, and no valid times produces no winner. Client-reported times are for casual play.
 
 Quick Draw also supports offline practice. Tap or press Space to start, then react to the green signal. Show the reaction time and best valid time for this practice session. Early taps and misses give feedback without affecting the best time. Retry with Space or **Play again**. Returning to the chooser ends the session.
@@ -71,7 +73,7 @@ Keep Quick Draw's target, scoreboard and chat at stable heights for a given view
 - Treat relay data as untrusted. Keep size limits, snapshot validation and safe text rendering. The relay provides no account authentication, guaranteed uptime or protection against impersonation. Anyone with the code can connect. Keep secrets out of the client and chat.
 - The host is `state.players[0]`. It broadcasts full snapshots. Guests send choices and inputs scoped to session, epoch, round and ballot. Chat travels separately. Only the host clock advances play. Heartbeats run about every 1.5 seconds. Remove silent guests after roughly 10 seconds.
 - On clean host departure, promote the next connected player in join order. On silent loss, the first candidate waits about 4.5–5 seconds, then backups stagger by 900 ms. Increment the epoch and reject stale boards. Preserve identities, code and chat.
-- Resume active Snake after a three-second countdown if at least two snakes remain alive. Keep color slots, positions, food, scores, pending growth and shared speed. Quick Draw restarts the interrupted attempt with a fresh random delay after the countdown. Neither requires another vote.
+- Resume active Snake or BigSnake after a three-second countdown if at least two snakes remain alive. Keep color slots, positions, food, scores, pending growth and shared speed. Quick Draw restarts the interrupted attempt with a fresh random delay after the countdown. No new vote is needed.
 
 ## Verification
 
