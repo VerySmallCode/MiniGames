@@ -1,5 +1,5 @@
 # MiniGames
 
-[Play Snake](https://verysmallcode.github.io/MiniGames/) solo or with up to three friends. To play solo offline, open `index.html` in your browser.
+- [Snake](https://verysmallcode.github.io/MiniGames/)
 
-Develop and test updates on `develop`. Merge into `main` when ready to publish on GitHub Pages.
+  <img src="screenshots/snake.png" alt="Four players competing in Snake" width="320" height="180">

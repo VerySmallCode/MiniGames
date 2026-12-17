@@ -21,9 +21,9 @@ Open [localhost:8000](http://127.0.0.1:8000/). On Windows, `py -m http.server 80
 
 GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.io/MiniGames/](https://verysmallcode.github.io/MiniGames/). The organization keeps the game separate from the owner's personal homepage. Keep the default Pages domain and the `/MiniGames/` project path. Leave personal-site settings and DNS alone. Use relative paths for any future local resources.
 
-Make and test updates on `develop`. Push work in progress to `origin/develop`. Merge `develop` into `main` only when the changes are ready for release. After an authorized deployment, check the Pages deployment and reload all playing clients so they run the same version.
+Edit and test locally. Use Git only when the user explicitly requests it, and only for the requested operations. This includes read-only checks, staging, committing, fetching, pulling, pushing, switching branches and merging.
 
-Always stage all project files from the repository root with `git add -A` before committing. Include new files such as `AGENTS.md`, modifications and deletions. Check `git status --short --untracked-files=all --ignored` for anything left out and verify the working tree is clean after pushing.
+When the user requests staging, run `git add -A` from the repository root to include all new files, modifications and deletions. Use `develop` for ongoing work and `main` for releases. After an authorized deployment, check the Pages deployment and reload all playing clients so they run the same version.
 
 ## Where to make changes
 
