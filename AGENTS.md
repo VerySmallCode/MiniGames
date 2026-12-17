@@ -5,7 +5,8 @@
 [VerySmallCode/MiniGames](https://github.com/VerySmallCode/MiniGames) is a static browser game collection. Read the current `index.html` and the relevant source files below before editing. Treat the checked-out code as the source of truth. Update this guide when setup or behavior changes.
 
 - Work and test locally. **Use Git only when the user explicitly requests it**, and only for the requested operations. This includes read-only checks, staging, committing, fetching, pulling, pushing, switching branches and merging.
-- When the user requests staging or a push, run `git add -A` from the repository root to include all new files, modifications and deletions. For a push, commit all pending changes first, then push to the requested branch. Use `develop` for ongoing work and `main` for releases.
+- When the user requests staging or a push, run `git add -A` from the repository root to include all new files, modifications and deletions. For a push, commit all pending changes on `develop` and push `develop` to `origin` first.
+- For a release to `main`, wait for the `develop` push to succeed, then fast-forward `main` to that same commit and push `main`. Verify that both local and remote branches match. Keep `develop` checked out for ongoing work.
 - Keep vanilla HTML, CSS, JavaScript, Canvas 2D and native browser APIs. Preserve direct opening from disk with the project files together. No build, packages, accounts, API keys or dedicated game server are required.
 - Keep the Space Grotesk font embedded in `index.html` and its SIL Open Font License notice intact. Avoid reformatting the base64 data. Prefer small, readable changes.
 - Keep `README.md` minimal. Use the MiniGames title, a linked bullet per game and a 320 × 180 preview from actual gameplay under each. Keep the 16:9 PNGs in `screenshots/`.
