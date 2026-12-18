@@ -17,7 +17,7 @@
 
 Run `node dev.mjs` from the repository root. In VS Code, Ctrl+click the printed [live preview](http://127.0.0.1:8000/) link. If the preview is already running, the command prints the links again and exits. Saves to game assets reload the page and reset the session. For multiplayer testing, use [manual refresh](http://127.0.0.1:8000/?manual) in each tab. Stop a foreground server with Ctrl+C. Only the local server injects live reload and the design scripts for supported `?preview=` URLs. It binds to loopback and uses no packages.
 
-For design work, open [Snake](http://127.0.0.1:8000/?preview=snake), [Quick Draw](http://127.0.0.1:8000/?preview=quick-draw), [BigSnake](http://127.0.0.1:8000/?preview=big-snake) or [Ink Tide](http://127.0.0.1:8000/?preview=ink-tide). Snake opens with four players. The other three previews open with eight players and expanded scoreboards. All start paused with the real game views and simulated chat without a relay. Use **Preview** at the bottom left to change game or scene. **Live** runs the game engine against simulated opponents. Press **H** to hide or restore the panel, or double-click to restore it. Reloading rebuilds the scene selected in the URL from its starting values. Run `node tests/preview.cjs` to validate the fixtures.
+For design work, open [Snake](http://127.0.0.1:8000/?preview=snake), [Quick Draw](http://127.0.0.1:8000/?preview=quick-draw), [BigSnake](http://127.0.0.1:8000/?preview=big-snake), [Ink Tide](http://127.0.0.1:8000/?preview=ink-tide) or [Mini Cars](http://127.0.0.1:8000/?preview=mini-cars). Snake opens with four players and Mini Cars with six. The other three previews open with eight players and expanded scoreboards. All start paused with the real game views and simulated chat without a relay. Use **Preview** at the bottom left to change game or scene. **Live** runs the game engine against simulated opponents. Press **H** to hide or restore the panel, or double-click to restore it. Reloading rebuilds the scene selected in the URL from its starting values. Run `node tests/preview.cjs` to validate the fixtures.
 
 Alternatively, open `index.html` directly or run `python -m http.server 8000 --bind 127.0.0.1` from the repository root. The Windows Python launcher also supports `py -m http.server 8000 --bind 127.0.0.1`. Multiplayer still needs internet access to the relay.
 
@@ -38,7 +38,7 @@ GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.i
 | `core/app.js` | Page lifecycle, input, active screen, worker messages, copy code, rematches and chat focus. |
 | `core/session.js` | Host clock, socket, lobby membership, votes, snapshots, kicks, timeouts and host migration. |
 | `core/directory.js` | Worker-side public lobby discovery, listing updates, expiry and reconnection. |
-| `games/snake/`, `games/quick-draw/`, `games/big-snake/`, `games/ink-tide/` | Game engines, views, themes and assets. BigSnake uses Snake's engine. Both BigSnake and Ink Tide share Snake's arrow and swipe controls. |
+| `games/snake/`, `games/quick-draw/`, `games/big-snake/`, `games/ink-tide/`, `games/mini-cars/` | Game engines, views, themes and assets. BigSnake uses Snake's engine. Both BigSnake and Ink Tide share Snake's arrow and swipe controls. |
 | `tests/session.cjs` | Dependency-free worker tests with a simulated relay and clock. |
 | `dev.mjs` | Local development server only. |
 | `preview/scenes.js`, `preview/controls.js`, `preview/controls.css` | Loopback-only design scenes, simulated opponents and preview controls. Keep these out of normal sessions. |
@@ -48,7 +48,7 @@ Use classic scripts with relative paths for `file://` compatibility. `createWork
 Every game must support offline solo practice. Register its ID, display name, online player range, short multiplayer description, thumbnail, engine and view in `core/games.js`. Solo cards show the online range and explain how to play and win against other players. Load the scripts and stylesheet in `index.html`. Provide a matching section ID with an `.overlaySlot` for the shared results and a header with the matching `data-title`. Scope the theme to the game. Keep the shared lobby independent of each game's art.
 
 - Engine factories return `start`, `input`, `tick`, `delay`, `result`, `remove` and `valid`. Optional `resume` rebuilds a match after migration if it cannot continue in place. Store replicated data in `state.match`. A truthy input result requests immediate publication. Snake queues turns for its next tick.
-- View factories receive an input callback and expose `render(state, me)`, `key(key)` and `summary(match)` for solo results. Each view draws gameplay changes independently of the shared UI signature. Include new displayed state in the appropriate signature.
+- View factories run on first use and are reused across sessions. They receive an input callback and expose `render(state, me)`, `key(key)`, `summary(match)` for solo results and a `colors` palette for chat. Match chat markers by player ID using the match slot `i` when available, otherwise roster order. Each view draws gameplay changes independently of the shared UI signature. Include new displayed state in the appropriate signature.
 - Solo starts in `ready`. The first input starts the round with `first` set to true in the engine. **Play again** sends an input without a value. Handle both initial and replay inputs without accidentally triggering a move or shot.
 - Review initialization, validation, disconnections, takeover, rematches and rendering together when changing replicated data.
 
@@ -56,7 +56,6 @@ Every game must support offline solo practice. Register its ID, display name, on
 
 - Show button press feedback only while held. Suppress native context menus on buttons and preserve them in text fields. Pointer activation requires a matching press, release and click over the same button. Clear interrupted presses and keep keyboard and assistive activation available.
 - The name field and avatar picker move together between home, join and the solo chooser. Start with the green frog and keep the chosen avatar across menus. Keep the lobby chat readable as it moves between the light menu and each game.
-
 - The home screen’s **Changelog** opens a dialog. Keep the dated entries in `index.html` under `#changelog`, newest first, with one short description each.
 - Player names are optional. Trim typed names and limit them to 14 characters. **Create lobby** and **Join lobby** assign a random name when blank. The host adds a numeric suffix to resolve generated name collisions and rejects duplicate typed names, ignoring case. Keep avatar changes available. **Play solo** uses `Player` locally when blank. Leave the input empty in both cases. Solo selection lists every game automatically and never opens a socket.
 - Lobbies default to private. Turn on **Public lobby** before creating one to list it. **Join lobby** shows open public lobbies and a separate code field. Selecting **Join** on a row bypasses the field. Keep code entry available even when discovery is unavailable. Reset the switch after leaving.
@@ -92,6 +91,11 @@ Use the Chart table layout with the territory bar and match timer above the map.
 - Use the 60 × 32 interior for scoring. The two-tile sand border never scores. Each map character is water (`.`), neutral ground (`#`) or the owner's color slot (`0`–`7`). Keep slots stable across host changes. Departed players' territory becomes neutral ground and still counts toward completion.
 - Solo ends at 75% coverage. Multiplayer ends at 75% or two minutes. Rank by exact tile count and draw on equal top scores. Validate scores against the map, including the total covered area.
 
+**Mini Cars** supports 2–6 online racers or a solo time trial. Complete three laps of Chicane. Hold Up or W to accelerate, steer with Left/Right or A/D, brake with Down or S and drift with Space. Phones use simultaneous steering and pedal buttons. Keep the wide track and compact coupes. Place the standings above collapsible chat in a compact right column, below the controls in portrait. Leave driving room on the grass beyond both kerbs. Grass slows cars progressively and the dark outer rails block them. The preview's Live scene drives the other five cars locally.
+
+- The worker advances three physics steps per 50 ms snapshot. Keep the distance along the curve unwrapped across laps, and use the same path for drawing and collisions. The first car to finish wins. Clear held controls on blur, chat focus and host migration. The optional engine `pause(match)` hook clears stale input before migration countdown without restarting the race.
+- Test the solo clock, overtaking, kerbs, contacts, six-player rematches and migration with `node --test tests/*.cjs`. Check multi-touch on a real device when available.
+
 ## Relay and failover
 
 - [Konsumer Signal Worker](https://github.com/konsumer/signal-worker) broadcasts packets to other connections on the same path. Use `wss://signal.konsumer.workers.dev/ws/minigames-v1-` plus the code, with `hello` protocol 1. Old Snake rooms are separate. Initial and retry handshakes share `hello()`.
@@ -103,7 +107,7 @@ Use the Chart table layout with the territory bar and match timer above the map.
 
 ## Verification
 
-Run `node tests/session.cjs` from the project root for simulated solo, voting, capacity, removal, migration, rematch and game checks. Use real browser tests for these additional cases.
+Run `node --test tests/*.cjs` from the project root for all local suites, or `node tests/session.cjs` for simulated solo, voting, capacity, removal, migration, rematch and game checks. Use real browser tests for these additional cases.
 
 1. Open from disk. Exercise every game in solo mode. For Snake, check double growth, speed reset, swipes and restart. For Quick Draw, verify early shots, hits, timeouts, best time and replay. Check stable game and chat positions on desktop and narrow screens.
 2. With distinct names, try split votes, cancellation, a late arrival, duplicate names, a fifth player disabling Snake, and a 33rd player. Verify both host and guest views.

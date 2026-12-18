@@ -11,7 +11,10 @@ const games = [
     thumbnail:'lobby/thumbnails/big-snake.webp', engine:snakeEngine, settings:bigSnakeArena, view:bigSnakeView},
   {id:'ink-tide', name:'Ink Tide', min:2, max:8,
     description:'Draw trails back to shore to claim water. Most territory wins after 2 minutes or when 75% is claimed.',
-    thumbnail:'lobby/thumbnails/ink-tide.webp', engine:tideEngine, settings:tideRules, view:tideView}
+    thumbnail:'lobby/thumbnails/ink-tide.webp', engine:tideEngine, settings:tideRules, view:tideView},
+  {id:'mini-cars', name:'Mini Cars', min:2, max:6,
+    description:'Race around Chicane. Drift through hairpins and pass on the straights. First to finish three laps wins.',
+    thumbnail:'lobby/thumbnails/mini-cars.webp', engine:carsEngine, settings:chicane, view:carsView}
 ];
 
 function clean(value) {

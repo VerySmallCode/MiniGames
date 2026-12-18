@@ -9,11 +9,6 @@ function bigSnakeView(input) {
     '#963d33','#ab49b7','#2886df','#496345','#ad7c16','#3641a2','#dc4e43','#637914',
     '#bf3880','#0861a2','#cc5520','#4f338d','#009888','#af273b','#ad602c','#5373ad',
     '#6d4282','#27543b','#6263d4','#ae4761','#00726e','#849426','#79482f','#b77c52'];
-  const senders = new Map();
-  function styleSender(sender) {
-    sender.style.setProperty('--burst',senders.get(sender.textContent) || 'var(--color)');
-  }
-
   // Cache the dotted paper and fruit at the board's native resolution.
   const field = document.createElement('canvas');
   field.width = w;
@@ -91,12 +86,10 @@ function bigSnakeView(input) {
     const scores = $('bigScores');
     const scroll = scores.scrollTop;
     scores.replaceChildren();
-    senders.clear();
     for (const p of players) {
       const member = s.players.find(m => m.id === p.id);
-      senders.set(member.name,colors[p.i]);
       const row = element('div',p.alive ? '' : 'out');
-      row.style.setProperty('--burst',colors[p.i]);
+      row.style.setProperty('--player',colors[p.i]);
       row.title = member.name + (p.id === me ? ' (you)' : '');
       row.append(element('b','',member.name));
       if (p.id === me) row.append(element('span','you','You'));
@@ -104,11 +97,9 @@ function bigSnakeView(input) {
       row.append(element('strong','',String(p.score)));
       scores.append(row);
     }
-    for (const sender of $('chatLog').querySelectorAll('b')) styleSender(sender);
     scores.scrollTop = scroll;
   }
 
-  return {render, key:snakeControls(canvas,input),
-    chat:{title:'Chat',placeholder:'Message…',icon:'arrow',styleSender},
+  return {render, colors, key:snakeControls(canvas,input),
     summary:match => 'Apples collected · '+match.players[0].score};
 }

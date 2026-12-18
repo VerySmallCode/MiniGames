@@ -54,8 +54,10 @@
       const log = $('chatLog');
       const typed = [...log.children].filter(line=>!line.hasAttribute('data-sample'));
       log.replaceChildren();
-      chat.forEach((text,i) => {
-        addMessage({...state.players[i%state.players.length],text});
+      const sample = game.id==='mini-cars' ? ['That drift!', 'Too wide 😅', 'Here I come', 'Catch me!'] : chat;
+      sample.forEach((text,i) => {
+        const sender = game.id==='mini-cars' ? [1,2,3,0][i] : i%state.players.length;
+        addMessage({...state.players[sender],text});
         log.lastElementChild.dataset.sample = '';
       });
       log.append(...typed);
@@ -138,6 +140,15 @@
 
   // Follow open lanes in Snake and make short cuts from the shore in Ink Tide.
   function steerBots(game,m) {
+    if (game.id==='mini-cars') {
+      for (const p of m.players.slice(1)) {
+        const here = rules.position(p.s,p.y), ahead = rules.position(p.s+Math.max(28,p.speed*.2));
+        const turn = Math.atan2(ahead.y-here.y,ahead.x-here.x)-here.heading-p.yaw;
+        const steer = Math.atan2(Math.sin(turn),Math.cos(turn));
+        rules.input(m,p.id,1+(Math.abs(steer)<.1 ? 0 : steer>0 ? 8 : 4));
+      }
+      return;
+    }
     const {width=36,height=24} = game.settings || {};
     const steps = [1,width,-1,-width];
     const occupied = new Set(m.players.flatMap(p=>p.body || p.trail));

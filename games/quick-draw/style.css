@@ -1,13 +1,13 @@
 /* Open sky. The scene spans the viewport behind two independent scroll areas. */
 [data-screen="quick-draw"]{
   --paper:#f7f5e9;--ink:#181713;--muted:#69685f;--stroke:#cfcdc1;--accent:#bb280a;
-  color-scheme:light;background:var(--paper);color:var(--ink);
+  background:var(--paper);color:var(--ink);
   font:400 17px/1.24 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em;
 }
 [data-screen="quick-draw"] #space{display:none}
 [data-screen="quick-draw"] #game[data-room]{
-  container-type:size;display:grid;position:relative;width:100%;min-width:0;height:max(520px,100svh);
-  padding:0;gap:0;grid-template-areas:none;grid-template-columns:4% 19% 1fr 20% 4%;
+  container-type:size;position:relative;width:100%;min-width:0;height:max(520px,100svh);
+  grid-template-columns:4% 19% 1fr 20% 4%;
   grid-template-rows:13.5% 5% 48% 1fr;
 }
 [data-screen="quick-draw"] #arena,#quick-draw{display:contents}
@@ -79,8 +79,7 @@
 
 /* Chat uses the same player marks as the score list. */
 [data-screen="quick-draw"] #game #chat{
-  grid-area:3/4;position:relative;min-height:0;height:auto;margin:0;padding:0;
-  background:none;border:0;border-radius:0;box-shadow:none;
+  grid-area:3/4;position:relative;
 }
 [data-screen="quick-draw"] #game #chatTitle{
   font-size:clamp(18px,1.95cqw,36px);padding:0;gap:.52em;letter-spacing:-.05em;
@@ -95,15 +94,13 @@
 [data-screen="quick-draw"] #chatLog b{font:inherit;color:inherit;font-weight:700;letter-spacing:-.04em}
 [data-screen="quick-draw"] #chatLog b:before{width:1.31em;vertical-align:middle;margin:0 .51em .1em -1.82em}
 [data-screen="quick-draw"] #chatLog:empty:before{content:"Say hello!";color:var(--muted);font:inherit}
-[data-screen="quick-draw"] #chatForm{padding:0;gap:0;border:0;border-bottom:1px solid currentColor}
+[data-screen="quick-draw"] #chatForm{border-bottom:1px solid currentColor}
 [data-screen="quick-draw"] #message{
-  border:none;box-shadow:none;padding:0;background:none;color:inherit;caret-color:currentColor;
   font:inherit;font-size:clamp(16px,1.42cqw,26px);height:max(44px,3.8cqw);letter-spacing:-.03em;
 }
 [data-screen="quick-draw"] #chatForm:focus-within{box-shadow:0 1px currentColor}
 [data-screen="quick-draw"] #message::placeholder{font-size:inherit;color:var(--muted)}
 [data-screen="quick-draw"] #send{background:none;color:inherit;font-size:clamp(18px,1.55cqw,30px)}
-[data-screen="quick-draw"] #chatHelp{display:none}
 
 /* Results occupy the sun. The leaderboard and chat stay usable. */
 #quick-draw .overlaySlot{
@@ -114,14 +111,11 @@
 #quick-draw #heading{font-size:clamp(23px,10.5cqw,92px);font-weight:900;line-height:1;letter-spacing:-.06em}
 #quick-draw #desc{font-size:clamp(14px,4.6cqw,30px);margin:.65em 0 1.15em;letter-spacing:-.025em}
 #quick-draw #start,[data-screen="quick-draw"] #kick{
-  background:var(--ink);color:var(--paper);box-shadow:none;border-radius:4em;
+  background:var(--ink);color:var(--paper);border-radius:4em;
 }
 #quick-draw #start{font-size:clamp(15px,4.7cqw,32px);width:auto;padding:.66em 1.45em;min-height:40px}
 #quick-draw #back{display:flex;margin:.5em auto 0;font-size:clamp(14px,4cqw,25px)}
-#quick-draw #count{color:inherit;text-shadow:none}
-[data-screen="quick-draw"] dialog.panel{background:var(--paper);color:var(--ink);border:0;box-shadow:none}
-[data-screen="quick-draw"] dialog :is(.remove,.quiet){color:inherit;background:none;border-color:var(--stroke)}
-[data-screen="quick-draw"] dialog li+li{border-color:var(--stroke)}
+[data-screen="quick-draw"] dialog.panel{background:var(--paper);color:var(--ink);border:0}
 
 @media(max-width:1060px),(max-height:640px){
   [data-screen="quick-draw"] #game[data-room]{grid-template-columns:3% 22% 1fr 22% 3%}

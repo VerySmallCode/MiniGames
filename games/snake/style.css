@@ -1,13 +1,13 @@
 [data-screen="snake"]{
   --paper:#ffdaab;--ink:#0b0a08;--cream:#fff4db;--red:#ed1808;--accent:#004ea1;
-  background:var(--paper);color:var(--ink);color-scheme:light;
+  background:var(--paper);color:var(--ink);
   font-family:"Avenir Next","Futura","Century Gothic",Space,Arial,sans-serif;
   font-weight:900;letter-spacing:-.05em;line-height:1.15;
 }
 [data-screen="snake"] #space{display:none}
 [data-screen="snake"] #game{
-  width:min(94.66vw,121dvh,1460px);padding:0;container-type:inline-size;
-  display:grid;align-items:center;grid-template-columns:1fr auto;
+  width:min(94.66vw,121dvh,1460px);container-type:inline-size;
+  align-items:center;grid-template-columns:1fr auto;
   grid-template-areas:"bar bar" "board board" "scores hint";
 }
 [data-screen="snake"] #game[data-room="yes"]{
@@ -36,7 +36,7 @@
   position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
   column-gap:.38em;min-height:1.75em;font-size:clamp(17px,1.92cqw,35px);
 }
-.stat:before{content:"";width:.9em;height:.9em;background:var(--t)}
+.stat:before{content:"";width:.9em;height:.9em;background:var(--player)}
 .stat b,.stat strong{font-weight:900;letter-spacing:-.058em}
 .stat b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat b.long{font-size:max(14px,.68em);letter-spacing:-.04em}
@@ -59,8 +59,7 @@
 
 /* The same chat log and form travel between the lobby and every game. */
 [data-screen="snake"] #game #chat{
-  border:none;border-top:clamp(2px,.21cqw,4px) solid var(--ink);
-  background:none;border-radius:0;box-shadow:none;
+  border-top:clamp(2px,.21cqw,4px) solid var(--ink);
 }
 [data-screen="snake"] #game #chatTitle{
   font-size:clamp(22px,2.6cqw,48px);font-weight:900;letter-spacing:-.058em;
@@ -75,7 +74,7 @@
 [data-screen="snake"] #chatLog p:last-child{margin-bottom:0}
 [data-screen="snake"] #chatLog b{color:inherit;font:inherit;font-weight:900;letter-spacing:-.045em}
 [data-screen="snake"] #chatLog b:before{
-  content:"";display:inline-block;width:.6em;height:.6em;background:var(--snake);margin-right:.38em;
+  content:"";display:inline-block;width:.6em;height:.6em;background:var(--player,#806849);margin-right:.38em;
 }
 [data-screen="snake"] #chatLog:empty:before{color:#714928;font:inherit}
 [data-screen="snake"] #chatForm{
@@ -86,13 +85,12 @@
 [data-screen="snake"] #message{
   font-size:clamp(16px,1.42cqw,26px);font-weight:600;letter-spacing:-.025em;
   height:var(--size);background:none;color:inherit;caret-color:currentColor;padding:0 1.06cqw;
-  border:0;border-radius:inherit;box-shadow:none;
+  border:0;border-radius:inherit;
 }
 [data-screen="snake"] #message::placeholder{font-size:inherit;color:#705f48}
 [data-screen="snake"] #chatForm:focus-within{outline:2px solid var(--accent)}
 [data-screen="snake"] #send{background:var(--red);color:var(--cream);border-radius:inherit}
 [data-screen="snake"] #send svg{width:52%;height:52%}
-[data-screen="snake"] #chatHelp{display:none}
 
 /* Results sit on the board without moving the rail. */
 #snake #overlay{background:#ffcf9259}
@@ -101,11 +99,8 @@
 }
 #snake #heading,[data-screen="snake"] dialog h2{font-weight:900;letter-spacing:-.045em}
 #snake #desc,#snake #back{font-weight:650;letter-spacing:-.02em}
-#snake #start,[data-screen="snake"] #kick{background:var(--red);color:white;box-shadow:none;border:0}
-#snake #count{color:var(--ink);text-shadow:none}
+#snake #start,[data-screen="snake"] #kick{background:var(--red);color:white;border:0}
 [data-screen="snake"] dialog{--stroke:#dec7a4;letter-spacing:-.02em}
-[data-screen="snake"] dialog .remove,[data-screen="snake"] dialog .quiet{color:inherit;background:none;border-color:var(--stroke)}
-[data-screen="snake"] dialog li+li{border-color:var(--stroke)}
 
 @media(max-width:780px){
   [data-screen="snake"] #game[data-room="yes"]{

@@ -7,11 +7,6 @@ function tideView(input) {
   const colors = ['#ff7600','#00b9f4','#414145','#c7f600','#a980f1','#ff688d','#15c6a9','#fbc83d'];
   const ink = '#111213', paper = '#fcf8ed', sand = '#ddd7c8';
   const percent = n => Number((n*100/area).toFixed(1))+'%';
-  const senders = new Map();
-  function styleSender(sender) {
-    sender.style.setProperty('--paint',senders.get(sender.textContent) || 'var(--color)');
-  }
-
   // Cut-corner numerals keep the clock the same width as the seconds change.
   const digits = [
     'M1 13L12 2H50L61 13V67L50 78H12L1 67Z M22 23V57L26 61H36L40 57V23L36 19H26Z',
@@ -236,7 +231,6 @@ function tideView(input) {
     const scores = $('tideScores'), bar = $('tideBar');
     scores.replaceChildren();
     bar.replaceChildren();
-    senders.clear();
     function segment(color,tiles) {
       if (!tiles) return;
       const part = element('i');
@@ -248,10 +242,9 @@ function tideView(input) {
     segment(sand,m.claimed-ranked.reduce((sum,p)=>sum+p.score,0));
     for (const p of ranked) {
       const member = s.players.find(q=>q.id===p.id);
-      senders.set(member.name,colors[p.i]);
       segment(colors[p.i],p.score);
       const row = element('div',p===local?'self':'');
-      row.style.setProperty('--paint',colors[p.i]);
+      row.style.setProperty('--player',colors[p.i]);
       row.title = member.name+(p===local?' (you)':'')+' · '+p.score+' tiles';
       row.append(element('b','',member.name));
       if (p===local && !solo) row.append(element('span','you','You'));
@@ -259,14 +252,13 @@ function tideView(input) {
       row.append(element('strong','',percent(p.score)));
       scores.append(row);
     }
-    for (const sender of $('chatLog').querySelectorAll('b')) styleSender(sender);
   }
 
   // Drop inputs here too so a delayed packet cannot move a player after thawing.
   const move = d => { if (!frozen) input(d); };
   const steer = snakeControls(canvas,move);
-  return {render,summary:m=>percent(m.claimed)+' claimed · '+Math.floor(m.time*step/1000)+'s',
-    chat:{title:'Chat',placeholder:'Message…',icon:'arrow',styleSender},
+  return {render,colors,
+    summary:m=>percent(m.claimed)+' claimed · '+Math.floor(m.time*step/1000)+'s',
     key(code) {
       const d = ['d','s','a','w'].indexOf(code.toLowerCase());
       if (d>=0 || code===' ') { move(d); return true; }

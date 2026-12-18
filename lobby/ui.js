@@ -139,10 +139,12 @@ function buildCards(local) {
     img.alt = '';
     art.append(img);
     const info = element('span','info');
-    const seats = element('small','',game.min+'–'+game.max+' players'+(local?' online':''));
-    seats.prepend(icon('people'));
-    info.append(element('strong','',game.name),seats);
-    if (local) info.append(element('span','description',game.description));
+    info.append(element('strong','',game.name));
+    if (local) {
+      const seats = element('small','',game.min+'–'+game.max+' players online');
+      seats.prepend(icon('people'));
+      info.append(seats,element('span','description',game.description));
+    }
     card.append(art,info);
     if (!local) card.append(element('span','votes'));
     card.onclick = () => {
@@ -158,8 +160,10 @@ function showChooser(local) {
   $('hub').hidden = false;
   document.body.dataset.screen = local?'solo':'hub';
   $('share').hidden = $('chat').hidden = local;
-  if (local) document.querySelector('#hub .nav').append($('identity'));
-  if (local) $('playerAlias').placeholder = 'Player';
+  if (local) {
+    document.querySelector('#hub .nav').append($('identity'));
+    $('playerAlias').placeholder = 'Player';
+  }
   $('exitHub').replaceChildren(icon(local?'back':'exit'),local?'Back':'Leave');
   $('pickTitle').textContent = local?'Play solo':'Choose a game';
   $('vote').hidden = local;
@@ -199,14 +203,31 @@ function showVotes() {
     choice ? 'Waiting for '+waiting.length+' more players…' : 'Select a game to vote.';
 }
 
+// Snake and Ink Tide retain their original slots after a departure.
+// Quick Draw uses the current roster order.
+const chatColors = new Map();
+function updateChatColors(members,colors,players) {
+  chatColors.clear();
+  members.forEach(({id},index) => {
+    const slot = players?.find(p => p.id===id)?.i ?? index;
+    chatColors.set(id,colors[slot % colors.length]);
+  });
+  for (const sender of $('chatLog').querySelectorAll('b')) styleSender(sender);
+}
+
+function styleSender(sender) {
+  sender.style.setProperty('--player',chatColors.get(sender.dataset.id) || '');
+}
+
 function addMessage(m) {
   const log = $('chatLog');
   const line = element('p');
   const sender = element('b','',m.name);
+  sender.dataset.id = m.id;
   const follow = log.scrollHeight-log.scrollTop-log.clientHeight < 38;
   sender.style.setProperty('--color',palette[m.avatar]);
   sender.style.setProperty('--frog',pondColors[m.avatar]);
-  activeView?.chat?.styleSender?.(sender);
+  styleSender(sender);
   line.append(sender,'  '+m.text);
   log.append(line);
   while (log.childElementCount > 100) log.firstElementChild.remove();

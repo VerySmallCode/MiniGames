@@ -4,15 +4,15 @@ body:is([data-screen="home"],[data-screen="hub"],[data-screen="solo"]){
   --muted:#426d5a;--mint:#00734e;--stroke:#cee6c9;--tint:#e5f4dd;
   --rim:max(94px,min(12.37vw,25svh),6.2vw);--gap:clamp(12px,1.3vw,26px);
   --nav-h:clamp(48px,3.55vw,72px);--round:clamp(22px,2.1vw,42px);
-  position:relative;display:block;background:#dff4d9;color:var(--pine);color-scheme:light;
+  position:relative;display:block;background:#dff4d9;color:var(--pine);
   font-family:"Avenir Next",Space,Arial,sans-serif;letter-spacing:-.03em;
 }
 body:has(#game[hidden]) #space{
-  position:absolute;inset:auto 0 0;height:var(--rim);background:url(pond.svg) center bottom/auto 100% no-repeat;
+  inset:auto 0 0;height:var(--rim);background:url(pond.svg) center bottom/auto 100% no-repeat;
 }
 body:has(#game[hidden]) #space:before{
   position:absolute;inset:auto 10% 105% auto;width:clamp(110px,17.85vw,375px);aspect-ratio:332/84;
-  opacity:1;background:url(fly.svg) center/contain no-repeat;
+  content:"";background:url(fly.svg) center/contain no-repeat;
 }
 [data-screen="home"]:has(#entry.joining) #space:before{right:5%;bottom:118%}
 [data-screen="home"]:has(#entry:not(.joining)) #space:before{right:12%;bottom:117%}
@@ -167,6 +167,18 @@ body:has(#game[hidden]) #space:before{
 #publicRooms small{display:flex;align-items:center;gap:.5em;flex:none;margin:0 10% 0 8px;font-size:.85em}
 #publicRooms button{flex:none;height:61%;min-height:40px;font-size:.89em;width:6em}
 
+/* Centre an unpaired game in two-column layouts. */
+@media(min-width:941px),(max-width:740px){
+  [data-screen="hub"] .card:last-child:nth-child(odd){
+    grid-column:1/-1;justify-self:center;width:calc((100% - var(--gap))/2);
+  }
+}
+@media(max-width:940px){
+  [data-screen="solo"] .card:last-child:nth-child(odd){
+    grid-column:1/-1;justify-self:center;width:calc((100% - var(--gap))/2);
+  }
+}
+
 /* Voting and solo practice */
 #columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.58fr) minmax(0,1fr);gap:var(--gap)}
 [data-screen="hub"] #soloHint{display:none}
@@ -193,11 +205,10 @@ body:has(#game[hidden]) #space:before{
 .info small,.votes{font-size:clamp(13px,1vw,20px);font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:.5em}
 .votes{padding-bottom:3px}
 .card[aria-pressed=true] :is(.votes,small){color:#d8f6cd}
-[data-screen="hub"] .info small{display:none}
 [data-screen="hub"] .cover{width:min(100%,clamp(160px,22svh,284px));align-self:center}
 [data-screen="solo"] #columns{display:block;margin:auto;width:min(100%,1548px)}
 [data-screen="solo"] .roster{display:none}
-[data-screen="solo"] #cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-screen="solo"] #cards{grid-template-columns:repeat(5,minmax(0,1fr))}
 [data-screen="solo"] .info{padding:clamp(12px,1vw,20px) .5em .65em;gap:8px}
 [data-screen="solo"] .info strong{font-size:clamp(23px,1.89vw,38px)}
 .description{margin-top:.6em;letter-spacing:-.022em;font-size:clamp(15px,1.08vw,21px);font-weight:500;line-height:1.3;text-wrap:pretty}
@@ -241,7 +252,7 @@ body:has(#game[hidden]) #space:before{
 }
 @media(max-width:940px){
   #columns{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 288px}
-  #cards{grid-column:1/-1;grid-row:1;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #cards{grid-column:1/-1;grid-row:1;grid-template-columns:repeat(5,minmax(0,1fr))}
   [data-screen="solo"] #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   [data-screen="solo"] #columns{max-width:680px}
   .votes{font-size:12px;gap:4px}

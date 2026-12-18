@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111026">
+<meta name="theme-color" content="#dff4d9">
 <title>VerySmallGames</title>
 <link rel="icon" type="image/png" sizes="180x180" href="lobby/pond-pal.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="lobby/pond-pal.svg">
@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="games/quick-draw/style.css">
 <link rel="stylesheet" href="games/big-snake/style.css">
 <link rel="stylesheet" href="games/ink-tide/style.css">
+<link rel="stylesheet" href="games/mini-cars/style.css">
 </head>
 <body data-screen="home">
 <div id="space" aria-hidden="true"></div>
@@ -80,10 +81,9 @@
       <h2 id="chatTitle" data-icon="chat"><span id="chatLabel">Lobby chat</span><button id="closeChat" aria-label="Close chat" data-icon="close"></button></h2>
       <div id="chatLog" role="log" aria-live="polite" aria-label="Messages"></div>
       <form id="chatForm" autocomplete="off">
-        <input id="message" aria-label="Chat message" maxlength="200" placeholder="Type a message…" enterkeyhint="send">
+        <input id="message" aria-label="Chat message" aria-description="Enter to send. Escape to leave chat." maxlength="200" placeholder="Type a message…" enterkeyhint="send">
         <button id="send" type="submit" title="Send message" aria-label="Send message" data-icon="send"></button>
       </form>
-      <small id="chatHelp">Enter to send · Esc to play</small>
     </aside>
   </div>
 </main>
@@ -93,6 +93,8 @@
     <strong id="drawTitle" data-title="quick-draw">Quick Draw</strong>
     <strong id="bigTitle" data-title="big-snake">Big<span>Snake</span></strong>
     <img id="tideTitle" data-title="ink-tide" src="games/ink-tide/wordmark.svg" alt="Ink Tide">
+    <strong id="carTitle" data-title="mini-cars">Mini Cars</strong>
+    <strong id="carLap" data-title="mini-cars"></strong>
     <div class="tools">
       <span id="round"></span>
       <button id="manage" title="Manage players" aria-label="Manage players" data-icon="people"></button>
@@ -150,6 +152,23 @@
       <div id="tideScores" role="region" aria-label="Territory by player"></div>
       <div id="tideHelp"></div>
     </section>
+    <section id="mini-cars" hidden>
+      <div id="carFrame">
+        <canvas id="carTrack" width="2672" height="1432" aria-hidden="true"></canvas>
+        <canvas id="carBoard" width="2672" height="1432" aria-label="Chicane racing circuit" aria-describedby="carHint"></canvas>
+        <div id="carHint"><b>Hold ↑ or W to race</b><span>Steer with ← → or A D · ↓ to brake · Space to drift</span></div>
+        <div class="overlaySlot"></div>
+      </div>
+      <div id="carRanks" role="region" aria-label="Race positions"></div>
+      <div id="carSolo"><b id="carTime"></b><span>↑ Accelerate &nbsp; ← → Steer &nbsp; ↓ Brake &nbsp; Space Drift</span></div>
+      <div id="carPad" aria-label="Driving controls">
+        <button value="4" aria-label="Steer left">←</button>
+        <button value="8" aria-label="Steer right">→</button>
+        <button value="16">Drift</button>
+        <button value="2">Brake</button>
+        <button value="1">Go</button>
+      </div>
+    </section>
     <div id="overlay" hidden>
       <div id="box">
         <h2 id="heading"></h2>
@@ -181,6 +200,8 @@
 <script src="games/big-snake/view.js"></script>
 <script src="games/ink-tide/engine.js"></script>
 <script src="games/ink-tide/view.js"></script>
+<script src="games/mini-cars/engine.js"></script>
+<script src="games/mini-cars/view.js"></script>
 <script src="core/games.js"></script>
 <script src="core/directory.js"></script>
 <script src="core/session.js"></script>

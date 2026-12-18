@@ -1,11 +1,7 @@
 function quickDrawView(input) {
   const target = $('target');
   const colors = ['#ff350c','#2459ff','#009269','#9353ca','#ffa618','#f65887','#00a6b0','#8aad27'];
-  const senders = new Map();
-  function styleSender(sender) {
-    sender.style.setProperty('--burst',senders.get(sender.textContent) || 'var(--color)');
-  }
-  let attempt, sent, signalTime, session, best, ready, retry;
+  let attempt, sent, signalTime, session, best, ready, retry, previous;
   function formatTime(ms) {
     return ms === null ? '—' : ms === -1 ? 'Too soon' : ms === -2 ? 'Missed' : ms+' ms';
   }
@@ -22,6 +18,10 @@ function quickDrawView(input) {
 
   function render(s, me) {
     const {times, signal} = s.match;
+    // Heartbeats must not rebuild the scoreboard or repeat live announcements.
+    const key = JSON.stringify([s.session,s.epoch,s.round,s.phase,s.players,signal,times]);
+    if (key === previous) return;
+    previous = key;
     const practice = s.players.length === 1;
     ready = s.phase === 'ready';
     retry = practice && s.phase === 'over';
@@ -52,7 +52,6 @@ function quickDrawView(input) {
 
     const race = $('race'), scroll = race.scrollTop;
     race.replaceChildren();
-    $('manage').dataset.players = s.players.length;
     if (practice) {
       if (mine !== null && mine >= 0) best = Math.min(best ?? mine, mine);
       for (const [label,value] of [['Reaction time',mine],['Session best',best]]) {
@@ -62,14 +61,12 @@ function quickDrawView(input) {
       }
       return;
     }
-    senders.clear();
-    s.players.forEach((p,i) => senders.set(p.name,colors[i%colors.length]));
-    for (const sender of $('chatLog').querySelectorAll('b')) styleSender(sender);
     const rank = ms => ms === null || ms < 0 ? Infinity : ms;
     for (const {id, ms} of [...times].sort((a,b) => rank(a.ms)-rank(b.ms))) {
-      const player = s.players.find(p => p.id === id);
+      const index = s.players.findIndex(p => p.id === id);
+      const player = s.players[index];
       const row = element('div',id===me?'mine':'');
-      row.style.setProperty('--burst',senders.get(player.name));
+      row.style.setProperty('--player',colors[index % colors.length]);
       row.title = player.name+(id===me?' (you)':'');
       const name = element('b','',player.name);
       name.setAttribute('aria-label',row.title);
@@ -87,7 +84,7 @@ function quickDrawView(input) {
     return ms === best ? 'Session best!' : 'Session best · '+best+' ms';
   }
 
-  return {render, summary, chat:{title:'Chat',placeholder:'Message…',icon:'arrow',styleSender,target}, key(code) {
+  return {render, summary, colors, target, key(code) {
     if (code !== ' ' || (target.disabled && !retry)) return false;
     fire();
     return true;

@@ -1,0 +1,161 @@
+/* Chicane. Standings above chat on the right, with a full-width solo track. */
+[data-screen="mini-cars"]{
+  --paper:#fbf6ed;--ink:#24362e;--muted:#647169;--stroke:#c9c4b8;--accent:#d3381c;
+  background:var(--paper);color:var(--ink);font:500 16px/1.2 "Avenir Next","Helvetica Neue",Arial,sans-serif;
+  letter-spacing:-.035em;
+}
+[data-screen="mini-cars"] #space{display:none}
+[data-screen="mini-cars"] #game{
+  width:min(96vw,188svh);container-type:inline-size;position:relative;
+  grid-template-columns:minmax(0,1fr) clamp(176px,17vw,310px);grid-template-rows:auto auto 1fr auto;column-gap:1.8%;
+}
+[data-screen="mini-cars"] #arena,#mini-cars{display:contents}
+[data-screen="mini-cars"] .bar{
+  grid-area:1/1/2/-1;padding-inline:1.7% .6%;height:6.6cqw;min-height:54px;
+  font-size:clamp(14px,1.52cqw,26px);
+}
+#carTitle,#carLap{
+  font-family:"Arial Black","Avenir Next",Arial,sans-serif;font-weight:1000;
+  transform:skew(-11deg);letter-spacing:-.066em;line-height:1;-webkit-text-stroke:.04em;
+}
+#carTitle{font-size:3.26cqw;display:flex;align-items:center}
+#carTitle:before{
+  content:"";width:.235em;height:.77em;transform:skew(-10deg);margin:.04em .98em 0 .11em;
+  background:#ff3319;box-shadow:.32em 0 #ff7840,.64em 0 #ffba90;
+}
+#carLap{position:absolute;left:50%;transform:translateX(-50%) skew(-11deg);font-size:2cqw;letter-spacing:-.035em}
+[data-screen="mini-cars"] .tools{gap:1.25cqw;font-weight:700}
+[data-screen="mini-cars"] .tools button{min-height:40px;gap:.45em;letter-spacing:inherit}
+[data-screen="mini-cars"] :is(#round,#chatTitle>svg){display:none}
+[data-screen="mini-cars"] #copy{font-size:0;min-width:28px}
+[data-screen="mini-cars"] #copy svg{width:clamp(17px,1.65cqw,30px);height:auto}
+[data-screen="mini-cars"] #game[data-room="yes"] #leave:before{
+  content:"";border-left:1px solid var(--stroke);height:1.24em;margin-right:.65cqw;
+}
+#carFrame{
+  grid-area:2/1/4/2;position:relative;aspect-ratio:1336/716;min-width:0;width:100%;align-self:center;
+}
+#carFrame canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:2.35cqw}
+#carHint,#mini-cars #box{
+  color:var(--ink);background:var(--paper);border-radius:1em;text-align:center;
+}
+#carHint{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:.9em 1.4em;
+  font-size:clamp(13px,1.15cqw,20px);width:max-content;max-width:96%;pointer-events:none;
+}
+#carHint b{display:block;font-size:1.42em;font-weight:900;margin-bottom:.15em}
+#mini-cars #start,[data-screen="mini-cars"] #kick{background:var(--ink);color:var(--paper)}
+#mini-cars #count{color:var(--paper);background:var(--ink);padding:.2em .5em;border-radius:20%}
+[data-screen="mini-cars"] dialog.panel{background:var(--paper);color:var(--ink);border:0}
+#carRanks{
+  grid-area:2/2;display:grid;align-content:start;min-width:0;
+  font-size:clamp(13px,1.14cqw,16px);letter-spacing:-.025em;
+  border-bottom:1px solid var(--stroke);overflow-y:auto;scrollbar-width:thin;
+}
+#carRanks div{
+  display:flex;align-items:center;gap:.56em;min-width:0;min-height:clamp(27px,2.85cqw,43px);
+  border-top:1px solid var(--stroke);
+}
+#carRanks b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
+#carRanks canvas{width:2.08em;height:auto;flex:none}
+#carRanks span{font:700 .88em/1 Space,monospace;letter-spacing:-.045em;color:var(--muted);min-width:1.4em}
+#carRanks small,#carRanks em{font-size:max(11px,.8em);color:var(--muted);font-weight:600;letter-spacing:-.01em}
+#carRanks em{margin-left:auto;font-style:normal}
+#carPad,[data-screen="mini-cars"] #game[data-room="yes"] #carSolo,
+[data-screen="mini-cars"] #game[data-room="no"] #carRanks{display:none}
+[data-screen="mini-cars"] #game[data-room="no"]{
+  width:min(97vw,144svh);grid-template-columns:100%;grid-template-rows:auto auto auto auto;
+}
+[data-screen="mini-cars"] #game[data-room="no"] #carFrame{grid-area:2/1}
+#carSolo{
+  grid-area:3/1;display:flex;align-items:center;justify-content:space-between;height:6.9cqw;
+  min-height:56px;font-size:clamp(15px,1.3cqw,22px);font-weight:750;padding-inline:1.5%;
+}
+#carTime{font:700 1.5em Space,monospace;font-variant-numeric:tabular-nums}
+
+[data-screen="mini-cars"] #game #chat{grid-area:3/2;position:relative;padding:1cqw 0 0}
+[data-screen="mini-cars"] #game #chatTitle{
+  font-size:clamp(15px,1.32cqw,19px);letter-spacing:-.05em;font-weight:850;
+  padding:0;
+}
+[data-screen="mini-cars"] #closeChat{display:flex;margin-left:auto;width:32px;height:32px}
+[data-screen="mini-cars"] :is(#closeChat,#send):enabled.pressing{transform:none;opacity:.65}
+[data-screen="mini-cars"] #closeChat svg{display:none}
+[data-screen="mini-cars"] #closeChat:before{content:"";pointer-events:none;width:.56em;border-top:.095em solid}
+[data-screen="mini-cars"] #chatLog{
+  margin:.5em 0;font-size:clamp(13px,1.08cqw,15px);line-height:1.36;scrollbar-width:thin;
+  scrollbar-color:var(--stroke) transparent;letter-spacing:-.02em;
+}
+[data-screen="mini-cars"] #chatLog p{padding-left:1.35em;margin-bottom:.6em}
+[data-screen="mini-cars"] #chatLog b{font:inherit;font-weight:750;letter-spacing:-.025em}
+[data-screen="mini-cars"] #chatLog b:before{
+  content:"";display:inline-block;width:.8em;aspect-ratio:1;border-radius:50%;
+  background:var(--player,var(--color));margin:0 .55em -.04em -1.35em;
+}
+[data-screen="mini-cars"] #chatLog:empty:before{content:"Say hello!";color:var(--muted)}
+[data-screen="mini-cars"] #chatForm{border:1.5px solid #b8b2a7;border-radius:.85em;min-height:38px;align-items:center}
+[data-screen="mini-cars"] #chatForm:focus-within{border-color:var(--ink)}
+[data-screen="mini-cars"] #message{height:clamp(36px,2.8cqw,42px);font-size:clamp(14px,1.1cqw,16px);padding-left:.75em}
+[data-screen="mini-cars"] #message::placeholder{color:var(--muted)}
+[data-screen="mini-cars"] #send{height:100%;font-size:16px}
+[data-screen="mini-cars"] #send svg{display:none}
+[data-screen="mini-cars"] #send:after{content:"";pointer-events:none;width:1em;height:1em;clip-path:polygon(0 0,100% 50%,0 100%,20% 50%);background:currentColor}
+
+@media(max-aspect-ratio:6/5),(max-width:780px) and (orientation:portrait){
+  [data-screen="mini-cars"] #game[data-room]{
+    width:95vw;grid-template-columns:100%;grid-template-rows:auto auto auto auto auto;align-self:start;
+  }
+  [data-screen="mini-cars"] .bar{gap:1cqw;padding:0;min-height:60px;font-size:13px}
+  [data-screen="mini-cars"] #game[data-room="no"]{align-self:center}
+  #carFrame{grid-area:2/1}
+  #carTitle{font-size:5.7cqw}
+  #carLap{font-size:3.6cqw;left:47%}
+  [data-screen="mini-cars"] .tools{gap:2cqw}
+  [data-screen="mini-cars"] #game #chat{grid-area:5/1;height:clamp(210px,calc(92svh - 51vw - 200px),540px);padding:8px 2%}
+  [data-screen="mini-cars"] #chatLog{font-size:14px;margin:.6em 0}
+  [data-screen="mini-cars"] #message{font-size:16px}
+  [data-screen="mini-cars"] #chatLog p{margin-bottom:.55em}
+  #carRanks{
+    grid-area:4/1;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%;
+    font-size:clamp(12px,3.25cqw,14px);
+  }
+  [data-screen="mini-cars"] #game[data-room="yes"] #carPad{grid-row:3}
+  #carRanks div{gap:.4em;min-height:31px}
+  #carRanks small{display:none}
+  #carRanks div:has(small) b{text-decoration:underline;text-underline-offset:.18em}
+}
+@media(max-width:600px){
+  [data-screen="mini-cars"] #leave svg,[data-screen="mini-cars"] #game #leave:before{display:none}
+  [data-screen="mini-cars"] .tools button{min-width:22px}
+  #carHint{font-size:11px;padding:.6em .8em}
+  #carSolo span{font-size:11px;text-align:right}
+}
+@media(pointer:coarse),(max-width:780px){
+  #carPad{grid-area:4/1/5/-1;display:flex;gap:1.5cqw;align-items:center;padding:5px 0 10px;touch-action:none}
+  #carPad button{border-radius:14px;min-height:46px;flex:1;background:var(--ink);color:var(--paper);font-weight:750;touch-action:none}
+  #carPad button:nth-child(-n+2){font-size:24px}
+  #carPad button:last-child{background:#087048}
+  #carPad button:active{opacity:.72}
+  #carHint span,#carHint b,#carSolo span{display:none}
+  #carHint:before{content:"Hold Go to race";font-size:1.2em;font-weight:800}
+}
+@media(orientation:landscape) and (max-height:520px){
+  [data-screen="mini-cars"] #game[data-room="yes"]{
+    grid-template-columns:minmax(0,1fr) 23%;width:min(97vw,calc((100svh - 100px) * 2.46));
+  }
+  [data-screen="mini-cars"] #game[data-room="no"]{width:min(97vw,calc((100svh - 136px) * 1.86))}
+  [data-screen="mini-cars"] .bar{min-height:40px;font-size:12px}
+  #carTitle{font-size:4cqw}
+  #carLap{font-size:2.6cqw}
+  #carSolo{min-height:38px;font-size:12px}
+  #carRanks{font-size:12px;max-height:36svh}
+  #carRanks div{min-height:22px;gap:.28em}
+  #carRanks small{display:none}
+  #carRanks div:has(small) b{text-decoration:underline}
+  #carPad button{min-height:38px}
+  [data-screen="mini-cars"] #game #chat{padding:0}
+  [data-screen="mini-cars"] #game #chatTitle{font-size:14px;padding:0}
+  [data-screen="mini-cars"] #closeChat{height:26px}
+  [data-screen="mini-cars"] #chatLog{font-size:12px;margin:.4em 0}
+  [data-screen="mini-cars"] #chatForm{grid-template-columns:minmax(0,1fr) 24px}
+}

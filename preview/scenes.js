@@ -1,13 +1,15 @@
 // Local design fixtures. Use the same match shapes, validation and rules as a real round.
 function previewScenes(id) {
   const special = id === 'quick-draw' ? {signal:'Draw signal',out:'Too soon'} :
-    id === 'ink-tide' ? {out:'Frozen'} : {out:'Eliminated'};
+    id === 'mini-cars' ? {} : id === 'ink-tide' ? {out:'Frozen'} : {out:'Eliminated'};
   return {ready:'Waiting to start',paused:'Paused',live:'Live',...special,
     results:'Round finished',rematch:'Rematch countdown',lobby:'Lobby'};
 }
 
 function previewRound(game, scene, round) {
-  const players = ['Nova','Milo','Cleo','Jasper','Iris','Felix','Zoe','Kai']
+  const names = game.id==='mini-cars' ? ['Nova','Milo','Cleo','Kai','Pip','Lou'] :
+    ['Nova','Milo','Cleo','Jasper','Iris','Felix','Zoe','Kai'];
+  const players = names
     .slice(0,game.max).map((name,i) => ({id:'player'+i,name,avatar:[1,3,2,4,0,5,6,7][i],choice:''}));
   const rules = game.engine(game.settings);
   const match = rules.start(players,false);
@@ -106,7 +108,15 @@ function previewRound(game, scene, round) {
   }
 
   if (scene!=='ready' && scene!=='lobby') {
-    if (game.id==='ink-tide') coast();
+    if (game.id==='mini-cars') {
+      match.time = 43200;
+      const fractions = [.174,.149,.079,.018,-.356,-.58];
+      for (const p of match.players) {
+        p.s = (over ? game.settings.laps : 1+fractions[p.i])*rules.lap - (over ? p.i*110 : 0);
+        p.y = 0;
+        p.speed = 175;
+      }
+    } else if (game.id==='ink-tide') coast();
     else if (game.id==='quick-draw') {
       match.signal = over || scene==='signal';
       if (over) match.times.forEach((p,i) => p.ms = [247,218,-1,321,289,352,-2,239][i]);

@@ -15,3 +15,7 @@
 - [Ink Tide](https://verysmallcode.github.io/VerySmallGames/)
 
   <img src="screenshots/ink-tide.png" alt="Eight players claiming territory in Ink Tide" width="320" height="180">
+
+- [Mini Cars](https://verysmallcode.github.io/VerySmallGames/)
+
+  <img src="screenshots/mini-cars.png" alt="Six cars racing on Chicane" width="320" height="180">

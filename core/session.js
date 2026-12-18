@@ -216,7 +216,7 @@ function runSession(games, clean, limit, lobbyDirectory) {
     const text = value.slice(0,200).trim();
     if (!text) return;
     if (local) send({t:'chat', session:state.session, text});
-    postMessage({t:'chat', name:p.name, avatar:p.avatar, text});
+    postMessage({t:'chat', id, name:p.name, avatar:p.avatar, text});
   }
 
   function valid(s) {
@@ -284,6 +284,7 @@ function runSession(games, clean, limit, lobbyDirectory) {
     departed.clear();
     for (const p of state.players.slice(1)) seen.set(p.id, now);
     if (['play','resume'].includes(state.phase)) {
+      engine().pause?.(state.match);
       state.phase = 'resume';
       state.count = 3;
       schedule();

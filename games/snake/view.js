@@ -29,7 +29,6 @@ function snakeView(input) {
   const ink = '#0b0a08';
   const x = n => (n%cols + .5)*size;
   const y = n => (Math.floor(n/cols) + .5)*size;
-  const senders = new Map();
 
   function circle(cx,cy,r,color) {
     g.beginPath();
@@ -104,10 +103,6 @@ function snakeView(input) {
     if (local.alive && players.length>1) marker(local,s.match);
   }
 
-  function styleSender(sender) {
-    sender.style.setProperty('--snake',senders.get(sender.textContent) || '#806849');
-  }
-
   let previous = '';
   function render(s,me) {
     draw(s,me);
@@ -119,13 +114,10 @@ function snakeView(input) {
     const online = players.length>1;
     scores.replaceChildren();
     scores.style.setProperty('--columns',players.length);
-    $('manage').dataset.players = players.length;
-    senders.clear();
     for (const p of players) {
       const member = s.players.find(m=>m.id===p.id);
-      senders.set(member.name,colors[p.i]);
       const row = element('div','stat'+(p.alive?'':' out'));
-      row.style.setProperty('--t',colors[p.i]);
+      row.style.setProperty('--player',colors[p.i]);
       row.title = member.name+(p.id===me?' (you)':'');
       const label = element('b','',member.name);
       label.setAttribute('aria-label',row.title);
@@ -134,7 +126,6 @@ function snakeView(input) {
       if (s.phase==='over' && online) row.append(element('small','',member.choice?'✓ Ready':'Waiting'));
       scores.append(row);
     }
-    for (const sender of $('chatLog').querySelectorAll('b')) styleSender(sender);
     const mine = players.find(p=>p.id===me);
     const hint = $('hint');
     hint.textContent = s.phase==='ready' ? 'Press an arrow key or swipe to start' :
@@ -145,7 +136,7 @@ function snakeView(input) {
     hint.classList.toggle('quietHint',online && (s.phase==='over' || s.phase==='play' && mine.alive));
   }
 
-  return {render,chat:{title:'Chat',placeholder:'Message…',icon:'arrow',styleSender},
+  return {render,colors,
     summary:match => 'Apples collected · '+match.players[0].score,
     key:snakeControls(canvas,input)};
 }

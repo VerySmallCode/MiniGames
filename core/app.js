@@ -2,7 +2,7 @@ let worker, browserWorker, state, host, solo, me, code, activeView;
 let joining = false, connecting = false, signature, noticeTimer;
 let avatar = 0;
 const mine = () => state.players.find(p => p.id===me);
-const views = new Map(games.map(g => [g.id,g.view(value => action('input',value))]));
+const views = new Map();
 
 function action(t,value) {
   if (!state) return;
@@ -43,7 +43,7 @@ function menu(join = false, busy = false) {
   $('listLobby').disabled = busy;
   if (join || !busy) $('listLobby').checked = false;
   $('entry').classList.toggle('joining',join);
-  $('playerAlias').placeholder = join ? 'Player' : 'Random if blank';
+  $('playerAlias').placeholder = join ? 'Random' : 'Random if blank';
   $('joinTitle').hidden = $('room').hidden = !join;
   $('room').required = join;
   $('error').hidden = true;
@@ -72,6 +72,7 @@ function toast(text) {
 }
 
 function exit(message = '') {
+  activeView?.reset?.();
   const old = worker;
   worker = null;
   if (old) {
@@ -83,6 +84,7 @@ function exit(message = '') {
   $('members').close();
   $('confirmKick').close();
   $('chatLog').replaceChildren();
+  chatColors.clear();
   $('message').value = '';
   $('hub').hidden = $('game').hidden = $('notice').hidden = true;
   if (!$('preferences').contains($('identity'))) $('publicOption').before($('identity'));
@@ -142,6 +144,7 @@ function launch(game,publicCode) {
 }
 
 function switchScreen(game) {
+  activeView?.reset?.();
   const chat = $('chat');
   $('game').classList.remove('chatClosed');
   const focused = document.activeElement === $('message');
@@ -149,9 +152,12 @@ function switchScreen(game) {
   $('members').close();
   $('confirmKick').close();
   if (!game) {
+    chatColors.clear();
     $('columns').append(chat);
     showChooser(false);
   } else {
+    // Build the canvas and its cached artwork only on the game's first visit.
+    if (!views.has(game.id)) views.set(game.id,game.view(value => action('input',value)));
     document.body.dataset.screen = game.id;
     $('game').dataset.room = solo?'no':'yes';
     $('game').append(chat);
@@ -163,18 +169,16 @@ function switchScreen(game) {
       title.hidden = title.dataset.title !== game.id;
     }
     $(game.id).querySelector('.overlaySlot').append($('overlay'));
-    $('manage').hidden = !host || solo;
     $('copy').hidden = solo;
     $('copy').replaceChildren(icon('copy'),code);
     $('leave').textContent = solo?'Back':'Leave';
-    if (game.id === 'quick-draw' || game.id === 'big-snake') $('leave').prepend(icon(solo?'back':'exit'));
+    if (game.id === 'quick-draw' || game.id === 'big-snake' || game.id === 'mini-cars') $('leave').prepend(icon(solo?'back':'exit'));
   }
   document.title = 'VerySmallGames • '+(game?.name || 'Lobby');
   activeView = game ? views.get(game.id) : null;
-  $('chatLabel').textContent = activeView?.chat?.title || 'Lobby chat';
-  $('message').placeholder = activeView?.chat?.placeholder || 'Type a message…';
-  $('send').replaceChildren(icon(activeView?.chat?.icon || 'send'));
-  $('chatHelp').hidden = !game;
+  $('chatLabel').textContent = game ? 'Chat' : 'Lobby chat';
+  $('message').placeholder = game ? 'Message…' : 'Type a message…';
+  $('send').replaceChildren(icon(game ? 'arrow' : 'send'));
   if (focused && !solo) $('message').focus({preventScroll:true});
   else document.activeElement?.blur();
   $('chatLog').scrollTop = $('chatLog').scrollHeight - $('chatLog').clientHeight - oldScroll;
@@ -193,8 +197,10 @@ function render() {
   if (pendingKick && !s.players.some(p => p.id===pendingKick)) $('confirmKick').close();
   if (!game) return showVotes();
 
+  if (!solo) updateChatColors(s.players,activeView.colors,s.match.players);
   if ($('members').open) roster($('inGamePlayers'));
   $('manage').hidden = !host || solo;
+  $('manage').dataset.players = s.players.length;
   $('round').textContent = solo?'Solo':'Round '+s.round;
   const over = s.phase === 'over';
   $('overlay').hidden = !over && s.phase !== 'resume';
@@ -248,7 +254,7 @@ $('copy').onclick = $('share').onclick = async () => {
 $('closeChat').onclick = () => {
   $('game').classList.add('chatClosed');
   // Give Space back to Quick Draw as soon as chat closes.
-  const target = activeView?.chat?.target;
+  const target = activeView?.target;
   (target && !target.disabled ? target : $('openChat')).focus({preventScroll:true});
 };
 $('openChat').onclick = () => {
