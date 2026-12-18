@@ -1,6 +1,6 @@
 let worker, browserWorker, state, host, solo, me, code, activeView;
 let joining = false, connecting = false, signature, noticeTimer;
-let avatar = Math.floor(Math.random()*palette.length);
+let avatar = 0;
 const mine = () => state.players.find(p => p.id===me);
 const views = new Map(games.map(g => [g.id,g.view(value => action('input',value))]));
 
@@ -42,11 +42,13 @@ function menu(join = false, busy = false) {
   $('publicOption').hidden = join;
   $('listLobby').disabled = busy;
   if (join || !busy) $('listLobby').checked = false;
-  $('codeField').hidden = !join;
+  $('entry').classList.toggle('joining',join);
+  $('playerAlias').placeholder = join ? 'Player' : 'Random if blank';
+  $('joinTitle').hidden = $('room').hidden = !join;
   $('room').required = join;
   $('error').hidden = true;
   $('solo').hidden = join;
-  for (const id of ['primary','name','room','solo','avatar','shuffle']) $(id).disabled = busy;
+  for (const id of ['primary','playerAlias','room','solo','avatar','shuffle']) $(id).disabled = busy;
   $('avatar').replaceChildren(avatarFace(avatar));
   $('primary').replaceChildren(icon(join?'join':'plus'),join?'Join with code':'Create lobby');
   $('secondary').replaceChildren(icon(join?'back':'join'),join?'Back':'Join lobby');
@@ -82,6 +84,7 @@ function exit(message = '') {
   $('chatLog').replaceChildren();
   $('message').value = '';
   $('hub').hidden = $('game').hidden = $('notice').hidden = true;
+  if (!$('preferences').contains($('identity'))) $('publicOption').before($('identity'));
   $('home').hidden = false;
   document.body.dataset.screen = 'home';
   document.title = 'MiniGames';
@@ -93,7 +96,7 @@ function exit(message = '') {
 function focusEntry() {
   // Leave the list in view instead of opening the on-screen keyboard over it.
   if (joining && matchMedia('(pointer:coarse)').matches) $('refreshRooms').focus();
-  else $(joining?'room':'name').focus();
+  else $(joining?'room':'playerAlias').focus();
 }
 
 function launch(game,publicCode) {
@@ -130,7 +133,7 @@ function launch(game,publicCode) {
       }
       if (!document.hidden) render();
     };
-    current.postMessage({t:'open',me,name:clean($('name').value),host,solo,avatar,game,code,
+    current.postMessage({t:'open',me,name:clean($('playerAlias').value),host,solo,avatar,game,code,
       listed,viaList:!!publicCode});
   } catch {
     exit('Could not start the game worker. Open MiniGames in a browser.');
@@ -165,6 +168,9 @@ function switchScreen(game) {
   }
   document.title = 'MiniGames • '+(game?.name || 'Lobby');
   activeView = game ? views.get(game.id) : null;
+  $('chatLabel').textContent = activeView?.chat?.title || 'Lobby chat';
+  $('message').placeholder = activeView?.chat?.placeholder || 'Type a message…';
+  $('send').replaceChildren(icon(activeView?.chat?.icon || 'send'));
   $('chatHelp').hidden = !game;
   if (focused && !solo) $('message').focus({preventScroll:true});
   else document.activeElement?.blur();

@@ -5,7 +5,7 @@ const games = [
     thumbnail:'lobby/thumbnails/snake.webp', engine:snakeEngine, view:snakeView},
   {id:'quick-draw', name:'Quick Draw', min:2, max:32,
     description:'Wait for the green DRAW signal, then tap or press Space. The fastest shot wins. Shoot early and you’re out.',
-    thumbnail:'games/quick-draw/desert.svg', engine:quickDrawEngine, view:quickDrawView},
+    thumbnail:'lobby/thumbnails/quick-draw.webp', engine:quickDrawEngine, view:quickDrawView},
   {id:'big-snake', name:'BigSnake', min:2, max:32,
     description:'Cut off rivals in a huge arena. Every apple speeds up all the snakes. Be the last one alive.',
     thumbnail:'lobby/thumbnails/big-snake.webp', engine:snakeEngine, settings:bigSnakeArena, view:bigSnakeView},

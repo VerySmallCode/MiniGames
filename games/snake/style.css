@@ -1,46 +1,137 @@
 [data-screen="snake"]{
-  --accent:#ffcf5e;--ink:#1d1233;--cream:#fff6de;
-  color:var(--cream);background:radial-gradient(ellipse at 50% 47%,#432871 0%,#281b4b 52%,#160f2c 100%) fixed;
+  --paper:#ffdaab;--ink:#0b0a08;--cream:#fff4db;--red:#ed1808;--accent:#004ea1;
+  background:var(--paper);color:var(--ink);color-scheme:light;
+  font-family:"Avenir Next","Futura","Century Gothic",Space,Arial,sans-serif;
+  font-weight:900;letter-spacing:-.05em;line-height:1.15;
 }
-#snake canvas,#mark{image-rendering:pixelated;display:block;height:auto}
-#mark{width:122px}
-#frame{
-  position:relative;border:4px solid #120d25;box-shadow:0 0 0 3px #946ada,0 6px #120d25;
-  border-radius:5px;background:#1a1431;
+[data-screen="snake"] #space{display:none}
+[data-screen="snake"] #game{
+  width:min(94.66vw,121dvh,1460px);padding:0;container-type:inline-size;
+  display:grid;align-items:center;grid-template-columns:1fr auto;
+  grid-template-areas:"bar bar" "board board" "scores hint";
 }
-#board{width:100%;aspect-ratio:3/2;touch-action:none}
-#snake #box{
-  color:var(--ink);background:var(--cream);border:4px solid var(--ink);
-  box-shadow:inset 0 -7px #e6caad,0 6px var(--ink),0 12px 0 #12082352;
+[data-screen="snake"] #game[data-room="yes"]{
+  width:min(94.66vw,max(760px,153dvh),1860px);
+  grid-template-columns:max(190px,17.75%) minmax(0,1fr);column-gap:3.1%;
+  grid-template-areas:"bar bar" "scores board" "chat board";
+  grid-template-rows:auto auto 1fr;align-items:stretch;
 }
-#snake #start,[data-screen="snake"] #game #send{
-  color:var(--ink);border:3px solid var(--ink);border-radius:9px;
-  background:#a5f563;box-shadow:inset 0 -5px #63be57,inset 0 3px #d4ff97,0 3px var(--ink);
+[data-screen="snake"] #arena,#snake{display:contents}
+[data-screen="snake"] .bar{height:auto;min-height:44px;margin-bottom:2.8cqw}
+#mark{display:block;width:18.3%;height:auto}
+[data-screen="snake"] .tools{gap:clamp(18px,2.7cqw,52px);font-size:clamp(14px,1.47cqw,28px)}
+[data-screen="snake"] .tools button{letter-spacing:inherit;min-height:42px}
+[data-screen="snake"] #round{font-size:clamp(25px,3.06cqw,56px);white-space:nowrap;letter-spacing:-.055em}
+[data-screen="snake"] #manage:after{content:attr(data-players)}
+[data-screen="snake"] #copy{color:inherit;font:inherit;letter-spacing:.015em}
+[data-screen="snake"] #leave{
+  background:var(--red);color:var(--cream);font-size:clamp(19px,2.32cqw,42px);
+  border-radius:.52em;min-width:4.25em;min-height:2.06em;
 }
-#snake #start{padding-bottom:12px}
-#snake button:focus-visible{outline-color:#52238e}
-#scores{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:15px;margin-top:18px}
-.stat{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 9px;border-bottom:3px solid var(--t);padding:0 3px 7px;font-size:16px}
-.stat canvas{width:26px}
+#frame{grid-area:board;position:relative;align-self:start;min-width:0}
+#board{display:block;width:100%;height:auto;aspect-ratio:3/2;touch-action:none}
+#scores{grid-area:scores;display:grid;align-self:start}
+#game[data-room="yes"] #scores{margin-bottom:2.26cqw}
+.stat{
+  position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  column-gap:.38em;min-height:1.75em;font-size:clamp(17px,1.92cqw,35px);
+}
+.stat:before{content:"";width:.9em;height:.9em;background:var(--t)}
+.stat b,.stat strong{font-weight:900;letter-spacing:-.058em}
 .stat b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stat strong{font:700 19px monospace;color:var(--t)}
-/* Reserve the rematch line before it appears so the centered board stays put. */
-#game[data-room="yes"] .stat{grid-template-rows:auto 18px}
-.stat small{grid-column:1/-1;color:#ebd9ff;font-size:13px;line-height:18px}
-.stat.out{color:#ecdefa}
-.stat.out canvas{opacity:.7}
+.stat b.long{font-size:max(14px,.68em);letter-spacing:-.04em}
+.stat b.longest{font-size:max(13px,.51em);letter-spacing:-.03em}
+.stat strong{font-size:1.25em;font-variant-numeric:tabular-nums}
 .stat.out b{text-decoration:line-through}
-#hint{margin-top:13px;font-size:14px;line-height:19px;color:#efe2ff;text-align:center}
-[data-screen="snake"] #game #chat{background:#1e1636;border:4px solid #120d25;box-shadow:0 0 0 3px #946ada,0 6px #120d25;border-radius:5px;overflow:hidden}
-[data-screen="snake"] #game #chatTitle{background:#39265c;border-bottom:2px solid #7351a3}
-[data-screen="snake"] #message{background:#fffcf2;color:#1d1233;caret-color:#1d1233}
-[data-screen="snake"] #message::placeholder{color:#574666}
-#snake{container-type:inline-size}
-@container(max-width:610px){
-  #scores{grid-template-columns:repeat(min(2,var(--columns)),minmax(0,1fr));gap:9px}
-  .stat{font-size:14px;column-gap:6px}
-  .stat canvas{width:21px}
+.stat.out:before{opacity:.42}
+.stat small{font-size:max(11px,.54em);font-weight:700;letter-spacing:0}
+@media(min-width:781px){
+  #game[data-room="yes"] .stat{grid-template-columns:auto minmax(0,1fr) auto auto}
+  #game[data-room="yes"] .stat strong{grid-area:1/4}
+  .stat small{grid-area:1/3}
 }
-@container(max-width:360px){#hint{min-height:38px}}
-@media(max-width:600px){#mark{width:72px}}
-@media(max-width:390px){#mark{width:57px}}
+#hint{grid-area:hint;font-size:clamp(14px,1.48cqw,24px);font-weight:700;letter-spacing:-.025em;text-align:right}
+#game[data-room="yes"] #hint{grid-area:board;align-self:end;transform:translateY(135%);text-align:center}
+#hint.quietHint{clip-path:inset(50%)}
+#game[data-room="no"] #scores{min-width:0;margin-right:2em;justify-self:start}
+#game[data-room="no"] .stat{font-size:clamp(18px,2.6cqw,35px)}
+[data-screen="snake"] #game[data-room="no"] .bar{margin-bottom:1.8cqw}
+
+/* The same chat log and form travel between the lobby and every game. */
+[data-screen="snake"] #game #chat{
+  border:none;border-top:clamp(2px,.21cqw,4px) solid var(--ink);
+  background:none;border-radius:0;box-shadow:none;
+}
+[data-screen="snake"] #game #chatTitle{
+  font-size:clamp(22px,2.6cqw,48px);font-weight:900;letter-spacing:-.058em;
+  gap:.28em;padding:1.32cqw 0;
+}
+[data-screen="snake"] #chatTitle svg{width:.9em;height:.9em;color:inherit}
+[data-screen="snake"] #chatLog{
+  padding:0;margin-bottom:1cqw;font:550 clamp(15px,1.56cqw,29px)/1.29 "Avenir Next",Space,Arial,sans-serif;
+  letter-spacing:-.028em;scrollbar-width:thin;scrollbar-color:#b98253 transparent;
+}
+[data-screen="snake"] #chatLog p{margin-bottom:.7em}
+[data-screen="snake"] #chatLog p:last-child{margin-bottom:0}
+[data-screen="snake"] #chatLog b{color:inherit;font:inherit;font-weight:900;letter-spacing:-.045em}
+[data-screen="snake"] #chatLog b:before{
+  content:"";display:inline-block;width:.6em;height:.6em;background:var(--snake);margin-right:.38em;
+}
+[data-screen="snake"] #chatLog:empty:before{color:#714928;font:inherit}
+[data-screen="snake"] #chatForm{
+  --size:clamp(44px,4.38cqw,80px);
+  background:var(--cream);border:0;padding:0;gap:0;grid-template-columns:1fr var(--size);
+  border-radius:calc(var(--size)*.17);
+}
+[data-screen="snake"] #message{
+  font-size:clamp(16px,1.42cqw,26px);font-weight:600;letter-spacing:-.025em;
+  height:var(--size);background:none;color:inherit;caret-color:currentColor;padding:0 1.06cqw;
+  border:0;border-radius:inherit;box-shadow:none;
+}
+[data-screen="snake"] #message::placeholder{font-size:inherit;color:#705f48}
+[data-screen="snake"] #chatForm:focus-within{outline:2px solid var(--accent)}
+[data-screen="snake"] #send{background:var(--red);color:var(--cream);border-radius:inherit}
+[data-screen="snake"] #send svg{width:52%;height:52%}
+[data-screen="snake"] #chatHelp{display:none}
+
+/* Results sit on the board without moving the rail. */
+#snake #overlay{background:#ffcf9259}
+#snake #box,[data-screen="snake"] dialog.panel{
+  color:var(--ink);background:var(--cream);border:0;border-radius:16px;box-shadow:0 6px 24px #56290f29;
+}
+#snake #heading,[data-screen="snake"] dialog h2{font-weight:900;letter-spacing:-.045em}
+#snake #desc,#snake #back{font-weight:650;letter-spacing:-.02em}
+#snake #start,[data-screen="snake"] #kick{background:var(--red);color:white;box-shadow:none;border:0}
+#snake #count{color:var(--ink);text-shadow:none}
+[data-screen="snake"] dialog{--stroke:#dec7a4;letter-spacing:-.02em}
+[data-screen="snake"] dialog .remove,[data-screen="snake"] dialog .quiet{color:inherit;background:none;border-color:var(--stroke)}
+[data-screen="snake"] dialog li+li{border-color:var(--stroke)}
+
+@media(max-width:780px){
+  [data-screen="snake"] #game[data-room="yes"]{
+    width:min(92vw,680px);min-height:100svh;padding:16px 0;grid-template-columns:1fr auto auto;
+    grid-template-areas:"logo round leave" "board board board" "scores scores scores"
+      "players code code" "chat chat chat";
+    grid-template-rows:auto auto auto auto 1fr;gap:0 3cqw;
+  }
+  [data-screen="snake"] #game[data-room="yes"] .bar,
+  [data-screen="snake"] #game[data-room="yes"] .tools{display:contents}
+  #mark{grid-area:logo;width:min(32cqw,164px);align-self:center}
+  [data-screen="snake"] #round{grid-area:round;font-size:clamp(19px,5.6cqw,32px);align-self:center}
+  [data-screen="snake"] #leave{grid-area:leave;font-size:clamp(16px,4.6cqw,26px);align-self:center}
+  [data-screen="snake"] #manage{grid-area:players;justify-self:start}
+  [data-screen="snake"] #copy{grid-area:code;justify-self:end}
+  [data-screen="snake"] .tools #copy svg{display:block}
+  #frame{margin-top:3.3cqw}
+  #game[data-room="yes"] #scores{grid-template-columns:repeat(min(2,var(--columns)),minmax(0,1fr));gap:0 6cqw;margin:6.5cqw 0 0}
+  .stat{min-height:max(46px,2em);font-size:clamp(17px,4.8cqw,26px)}
+  .stat:has(small){padding-bottom:12px}
+  .stat small{position:absolute;bottom:0;left:0;font-size:11px}
+  #game[data-room="yes"] #hint{font-size:clamp(12px,3.4cqw,16px);transform:translateY(120%)}
+  [data-screen="snake"] #game #chat{height:auto;min-height:196px;margin-top:2cqw}
+  [data-screen="snake"] #game #chatTitle{padding:10px 0;font-size:21px}
+  [data-screen="snake"] #chatLog{margin-bottom:8px}
+  [data-screen="snake"] #message{padding:0 12px}
+  #game[data-room="no"] #scores{margin:8px 0 0}
+  #game[data-room="no"] #hint{grid-column:1/-1;grid-row:4;text-align:center;min-height:34px}
+}

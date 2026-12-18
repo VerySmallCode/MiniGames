@@ -28,6 +28,9 @@ function isAsset(name) {
 function printLinks() {
   console.log(`  Live preview     ${preview}`);
   console.log(`  Manual refresh   ${preview}?manual`);
+  for (const id of ['snake','quick-draw','big-snake','ink-tide']) {
+    console.log(`  ${id==='snake'?'Four players ':'Eight players'}    ${preview}?preview=${id}`);
+  }
 }
 
 function onChange(_, name) {

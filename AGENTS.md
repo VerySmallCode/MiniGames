@@ -10,23 +10,29 @@
 - Keep vanilla HTML, CSS, JavaScript, Canvas 2D and native browser APIs. Preserve direct opening from disk with the project files together. No build, packages, accounts, API keys or dedicated game server are required.
 - Keep the Space Grotesk font embedded in `index.html` and its SIL Open Font License notice intact. Avoid reformatting the base64 data. Prefer small, readable changes.
 - Keep `README.md` minimal. Use the MiniGames title, a linked bullet per game and a 320 × 180 preview from actual gameplay under each. Keep the 16:9 PNGs in `screenshots/`.
-- For solo and multiplayer cards, crop gameplay previews to 16:9 and save them as 640 × 360 WebP files in `lobby/thumbnails/` (quality 80). Keep the full-size PNGs for the README. Quick Draw uses its small desert SVG directly.
+- For solo and multiplayer cards, crop actual gameplay screenshots to 16:9 and save them as 640 × 360 WebP files in `lobby/thumbnails/` (quality 80). Keep the full-size PNGs for the README. Quick Draw's card uses the HOLD scene.
 - If a standalone Snake download is requested, bundle the necessary sources and license into `Snake.html` for delivery. Avoid maintaining a second implementation.
 
 ## Run and publish
 
 Run `node dev.mjs` from the repository root. In VS Code, Ctrl+click the printed [live preview](http://127.0.0.1:8000/) link. If the preview is already running, the command prints the links again and exits. Saves to game assets reload the page and reset the session. For multiplayer testing, use [manual refresh](http://127.0.0.1:8000/?manual) in each tab. Stop a foreground server with Ctrl+C. The preview inserts the reload script only in served HTML. It binds to loopback and uses no packages.
 
+For design work, open [Snake](http://127.0.0.1:8000/?preview=snake), [Quick Draw](http://127.0.0.1:8000/?preview=quick-draw), [BigSnake](http://127.0.0.1:8000/?preview=big-snake) or [Ink Tide](http://127.0.0.1:8000/?preview=ink-tide). Snake opens with four players. The other three previews open with eight players and expanded scoreboards. All start paused with the real game views and simulated chat without a relay. Use **Preview** at the bottom left to change game or scene. **Live** runs the game engine against simulated opponents. Press **H** to hide or restore the panel, or double-click to restore it. Reloading rebuilds the scene selected in the URL from its starting values. Run `node tests/preview.cjs` to validate the fixtures.
+
 Alternatively, open `index.html` directly or run `python -m http.server 8000 --bind 127.0.0.1` from the repository root. The Windows Python launcher also supports `py -m http.server 8000 --bind 127.0.0.1`. Multiplayer still needs internet access to the relay.
 
 GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.io/MiniGames/](https://verysmallcode.github.io/MiniGames/). Use relative paths. Keep the default domain and the case-sensitive `/MiniGames/` path. Leave personal-site settings and DNS alone. After an authorized release, check the Pages deployment and reload all playing clients so they use the same version.
+
+**Before every release to `main`**, keep the design previews available locally through `dev.mjs`. Verify that the production HTML contains no preview loader, the published site excludes the preview scripts and styles, and adding `?preview=snake` to the production version opens the normal home screen. If the loader is still in `index.html`, move it into `dev.mjs` before publishing.
 
 ## Architecture
 
 | Files | Responsibility |
 | --- | --- |
 | `index.html` | Screen markup, shared chat, dialogs, font, stylesheet and classic script order. |
-| `lobby/ui.js`, `lobby/style.css`, `lobby/arcade.svg` | Entry, avatars, icons, player lists, game cards, chat rendering and shared layout. |
+| `lobby/pond-pal.svg`, `lobby/pond-pal.png` | Pond pal favicon and matching 180 × 180 PNG fallback. |
+| `lobby/ui.js`, `lobby/style.css` | Entry, avatars, icons, player lists, game cards, chat rendering and shared layout. |
+| `lobby/pond.css`, `lobby/minigames.svg`, `lobby/pond.svg`, `lobby/fly.svg` | Pond menus, wordmark and scenery for home, join, lobby voting and solo selection. Keep the games' themes independent. |
 | `core/games.js` | Catalog, online player limits, name cleaning and Blob worker creation. |
 | `core/app.js` | Page lifecycle, input, active screen, worker messages, copy code, rematches and chat focus. |
 | `core/session.js` | Host clock, socket, lobby membership, votes, snapshots, kicks, timeouts and host migration. |
@@ -34,6 +40,7 @@ GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.i
 | `games/snake/`, `games/quick-draw/`, `games/big-snake/`, `games/ink-tide/` | Game engines, views, themes and assets. BigSnake uses Snake's engine. Both BigSnake and Ink Tide share Snake's arrow and swipe controls. |
 | `tests/session.cjs` | Dependency-free worker tests with a simulated relay and clock. |
 | `dev.mjs` | Local development server only. |
+| `preview/scenes.js`, `preview/controls.js`, `preview/controls.css` | Loopback-only design scenes, simulated opponents and preview controls. Keep these out of normal sessions. |
 
 Use classic scripts with relative paths for `file://` compatibility. `createWorker()` serializes the catalog's engine factories, limits, name cleaner and `runSession` into a Blob. Keep worker functions self-contained. They cannot close over page variables. Keep simulation and networking in the worker because Brave throttles background tabs. Hidden pages skip drawing and repaint on return. A browser can still suspend a worker.
 
@@ -46,6 +53,8 @@ Every game must support offline solo practice. Register its ID, display name, on
 
 ## Lobby and rounds
 
+- The name field and avatar picker move together between home, join and the solo chooser. Start with the green frog and keep the chosen avatar across menus. Keep the lobby chat readable as it moves between the light menu and each game.
+
 - Player names are optional. Trim typed names and limit them to 14 characters. **Create lobby** and **Join lobby** assign a random name when blank. The host adds a numeric suffix to resolve generated name collisions and rejects duplicate typed names, ignoring case. Keep avatar changes available. **Play solo** uses `Player` locally when blank. Leave the input empty in both cases. Solo selection lists every game automatically and never opens a socket.
 - Lobbies default to private. Turn on **Public lobby** before creating one to list it. **Join lobby** shows open public lobbies and a separate code field. Selecting **Join** on a row bypasses the field. Keep code entry available even when discovery is unavailable. Reset the switch after leaving.
 - One lobby supports 32 members and one shared match. Use an eight-character lobby code. New players can join while voting or between rounds. Joining between rounds returns everyone to the chooser. Reject duplicate names, full lobbies and active-round joins clearly. Spectator joins and concurrent matches are outside the current scope.
@@ -56,7 +65,7 @@ Every game must support offline solo practice. Register its ID, display name, on
 
 ## Games
 
-**Snake** supports 2–4 online players or offline solo. Preserve its purple background, pixel art, four color slots and contrast. The fixed 36 × 24 grid uses an 864 × 576 canvas and 24-pixel cells. Scale proportionally, keep scores below the board and move the chat below the game at 780 px or narrower.
+**Snake** supports 2–4 online players or offline solo. Keep its Left bank design with a peach checkerboard, geometric black wordmark, clear space beside the title and red, blue, yellow and green player slots. The fixed 36 × 24 grid uses an 864 × 576 canvas and 24-pixel cells. Scale proportionally. In multiplayer, place compact scores above chat on the left, let chat fill the remaining board height and match chat markers to snake colors. Move scores and chat below the board at 780 px or narrower. Solo keeps the score below the board.
 
 - Use arrows or swipes. Solo starts and restarts on a direction. Queue at most two turns and reject immediate reversals.
 - Reserve the multiplayer readiness row and enough room for hints on narrow screens so the board and chat stay still through elimination, results and rematches.

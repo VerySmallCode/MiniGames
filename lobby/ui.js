@@ -11,13 +11,14 @@ const paths = {
   refresh:'M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14 1l1 2M4 13l1 2a8 8 0 0 0 14 1',
   join:'M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h12m-5-5 5 5-5 5',
   exit:'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M9 12h12m-5-5 5 5-5 5',
-  pad:'M7 6h10q3 0 4 5l1 5q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-5q1-5 4-5Zm-2 5h4M7 9v4m8-1h.1m2.8-2.2h.1',
+  play:'M6 3.5 20 12 6 20.5Z',
   back:'M20 12H4m7-7-7 7 7 7',
   copy:'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2Zm5-4H5Q3 4 3 6v9',
   people:'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1m10-13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Zm4-3a3 3 0 0 1 0 6m1 4q5 0 5 6',
   chat:'M6 4h12q3 0 3 3v8q0 3-3 3h-8l-6 3V7q0-3 2-3Zm2 5h9m-9 4h6',
   send:'M21 3 3 10l7 3 3 8 8-18ZM10 13 21 3',
-  dice:'M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4ZM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1',
+  arrow:'M4 12H20M13 5L20 12 13 19',
+  dice:'M6 2h12q4 0 4 4v12q0 4-4 4H6q-4 0-4-4V6q0-4 4-4ZM7 7h.5M12 12h.5M17 17h.5',
   close:'M6 6l12 12M6 18 18 6',
   check:'m4 12 5 5L20 6',
   lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM8 10V7a4 4 0 0 1 8 0v3',
@@ -37,9 +38,11 @@ function icon(name) {
 document.querySelectorAll('[data-icon]').forEach(node => node.prepend(icon(node.dataset.icon)));
 
 const palette = ['#aa91ff','#69e3bf','#ff8bad','#ffcf59','#76c9ff','#ff9973','#b1ed79','#f090eb'];
+const pondColors = ['#008353','#8152c1','#bc591d','#067975','#2565bd','#bf4068','#516c14','#9c3d95'];
 function avatarFace(i) {
   const face = element('span','face face'+i);
   face.style.setProperty('--color',palette[i]);
+  face.style.setProperty('--frog',pondColors[i]);
   face.append(element('i'));
   return face;
 }
@@ -69,8 +72,8 @@ function showRooms(rooms,status) {
       row.querySelector('.face')?.remove();
       row.prepend(avatarFace(room.avatar));
     }
-    row.querySelector('b').textContent = room.name;
-    row.querySelector('small').textContent = room.count+' / '+LOBBY_LIMIT+' players';
+    row.querySelector('b').textContent = room.name+'’s lobby';
+    row.querySelector('small').replaceChildren(icon('people'),room.count+' / '+LOBBY_LIMIT);
     row.querySelector('button').setAttribute('aria-label','Join '+room.name+'’s lobby');
   }
   for (const row of existing.values()) row.remove();
@@ -154,12 +157,15 @@ function showChooser(local) {
   $('hub').hidden = false;
   document.body.dataset.screen = local?'solo':'hub';
   $('share').hidden = $('chat').hidden = local;
+  if (local) document.querySelector('#hub .nav').append($('identity'));
+  if (local) $('playerAlias').placeholder = 'Player';
   $('exitHub').replaceChildren(icon(local?'back':'exit'),local?'Back':'Leave');
   $('pickTitle').textContent = local?'Play solo':'Choose a game';
-  $('pickHelp').hidden = $('vote').hidden = local;
+  $('vote').hidden = local;
   $('code').textContent = code;
   $('share').querySelector('span').textContent = !local && state.listed ? 'Public lobby' : 'Lobby code';
   buildCards(local);
+  window.scrollTo(0,0);
 }
 
 function showVotes() {
@@ -186,6 +192,7 @@ function showVotes() {
   $('vote').classList.toggle('countdown',!!state.count);
   $('vote').textContent = state.count ? choice.name+' starts in '+state.count+'…' :
     n===1 ? 'Share the lobby code to invite friends.' :
+    waiting.length===n ? 'When everyone picks the same game, the countdown starts.' :
     waiting.length===1 ? 'Waiting for '+waiting[0].name+'…' :
     !waiting.length ? 'Pick the same game to start.' :
     choice ? 'Waiting for '+waiting.length+' more players…' : 'Select a game to vote.';
@@ -196,7 +203,9 @@ function addMessage(m) {
   const line = element('p');
   const sender = element('b','',m.name);
   const follow = log.scrollHeight-log.scrollTop-log.clientHeight < 38;
-  sender.style.color = palette[m.avatar];
+  sender.style.setProperty('--color',palette[m.avatar]);
+  sender.style.setProperty('--frog',pondColors[m.avatar]);
+  activeView?.chat?.styleSender?.(sender);
   line.append(sender,'  '+m.text);
   log.append(line);
   while (log.childElementCount > 100) log.firstElementChild.remove();
