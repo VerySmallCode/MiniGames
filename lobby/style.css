@@ -16,14 +16,16 @@ body{
   radial-gradient(circle at 77% 66%,#fee8ae 1px,transparent 2px) 0 0/347px 289px,
   radial-gradient(circle at 55% 60%,#bbacff 1px,transparent 1.8px) 0 0/263px 151px;opacity:.65}
 button,input{font:inherit;color:inherit;min-width:0}
+button,label,summary{-webkit-tap-highlight-color:transparent}
 button{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;background:none;
-  padding:0;border:0;cursor:pointer;touch-action:manipulation;transition:filter .15s,transform .15s;
+  padding:0;border:0;cursor:pointer;touch-action:manipulation;
+  user-select:none;-webkit-touch-callout:none;
 }
+button img{-webkit-user-drag:none}
 button:disabled{cursor:default}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-button:enabled:hover{filter:brightness(1.13)}
-button:enabled:active{transform:translateY(2px)}
+button:enabled.pressing{transform:translateY(2px)}
 svg{width:1.26em;height:1.26em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 i{display:inline-flex}
 h1,h2,p,ul{margin:0}
@@ -70,7 +72,6 @@ li small{color:var(--muted);font-size:13px;margin-top:2px}
 li .selected{color:var(--mint)}
 .crown,.remove{display:flex;margin-left:auto;color:var(--accent)}
 .remove{color:#bcb2e0;min-width:32px;height:34px}
-.remove:hover{color:#ff85a4}
 #chatLog{overflow-y:auto;overscroll-behavior:contain;padding:16px 15px 0;font:15px/1.45 Arial,sans-serif;overflow-wrap:anywhere}
 #chatLog:empty:before{content:"Say hello to your lobby!";font-size:14px;color:#c6bedf}
 #chatLog p{margin:0 0 12px;white-space:pre-wrap;unicode-bidi:plaintext}

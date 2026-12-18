@@ -17,7 +17,7 @@ body:has(#game[hidden]) #space:before{
 [data-screen="home"]:has(#entry.joining) #space:before{right:5%;bottom:118%}
 [data-screen="home"]:has(#entry:not(.joining)) #space:before{right:12%;bottom:117%}
 :is(#home,#hub) button{letter-spacing:-.035em}
-:is(#home,#hub) button:enabled:hover{filter:brightness(.95)}
+:is(#home,#hub) button:enabled.pressing{filter:brightness(.95)}
 :is(#home,#hub) button:focus-visible{outline-offset:2px}
 :is(#home,#hub) input{
   background:var(--paper);color:inherit;border:0;border-radius:99px;caret-color:var(--pine);letter-spacing:-.035em;
@@ -152,7 +152,6 @@ body:has(#game[hidden]) #space:before{
 }
 .cover{display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:calc(var(--round)*.56)}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
-.card:enabled:hover{transform:translateY(-3px)}
 .card:disabled .cover{opacity:.68;filter:saturate(.6)}
 .card[aria-pressed=true]{color:var(--paper);background:var(--primary)}
 .info{display:grid;gap:5px;padding:clamp(8px,.7vw,14px) 4px 3px}
@@ -182,7 +181,6 @@ body:has(#game[hidden]) #space:before{
 #hub .crown{color:#d98a09}
 #hub .crown svg{fill:currentColor}
 #hub .remove{color:var(--muted);font-size:16px}
-#hub .remove:hover{color:#a52a35}
 #hub #chatLog{padding:6px var(--pad);font:500 clamp(16px,1.16vw,23px)/1.4 Arial,sans-serif;letter-spacing:-.015em}
 #hub #chatLog b{color:var(--frog);font-size:inherit}
 #hub #chatLog:empty:before{color:var(--muted);font:inherit}

@@ -11,8 +11,7 @@
   background:url(desert.svg) center/cover;aspect-ratio:16/9;min-height:260px;user-select:none;
   transition:none;touch-action:manipulation;
 }
-#target:enabled:active{transform:none}
-#target:enabled:hover{filter:none}
+#target:enabled.pressing{transform:none}
 #target:focus-visible{outline-offset:-6px}
 #drawSignal{font-size:clamp(38px,7vw,100px);line-height:1;color:#521d22;text-shadow:0 3px #ffec93;pointer-events:none}
 #drawHint{position:absolute;bottom:6%;padding:7px 12px;font-size:clamp(13px,1.4vw,18px);color:#fff3db;background:#30172aea;border-radius:8px}

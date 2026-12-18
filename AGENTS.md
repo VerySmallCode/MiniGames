@@ -32,6 +32,7 @@ GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.i
 | `index.html` | Screen markup, shared chat, dialogs, font, stylesheet and classic script order. |
 | `lobby/pond-pal.svg`, `lobby/pond-pal.png` | Pond pal favicon and matching 180 × 180 PNG fallback. |
 | `lobby/ui.js`, `lobby/style.css` | Entry, avatars, icons, player lists, game cards, chat rendering and shared layout. |
+| `lobby/buttons.js`, `tests/buttons.cjs` | Shared button feedback and activation. Run `node tests/buttons.cjs` for simulated interrupted presses and pointer capture. |
 | `lobby/pond.css`, `lobby/minigames.svg`, `lobby/pond.svg`, `lobby/fly.svg` | Pond menus, wordmark and scenery for home, join, lobby voting and solo selection. Keep the games' themes independent. |
 | `core/games.js` | Catalog, online player limits, name cleaning and Blob worker creation. |
 | `core/app.js` | Page lifecycle, input, active screen, worker messages, copy code, rematches and chat focus. |
@@ -53,6 +54,7 @@ Every game must support offline solo practice. Register its ID, display name, on
 
 ## Lobby and rounds
 
+- Show button press feedback only while held. Suppress native context menus on buttons and preserve them in text fields. Pointer activation requires a matching press, release and click over the same button. Clear interrupted presses and keep keyboard and assistive activation available.
 - The name field and avatar picker move together between home, join and the solo chooser. Start with the green frog and keep the chosen avatar across menus. Keep the lobby chat readable as it moves between the light menu and each game.
 
 - Player names are optional. Trim typed names and limit them to 14 characters. **Create lobby** and **Join lobby** assign a random name when blank. The host adds a numeric suffix to resolve generated name collisions and rejects duplicate typed names, ignoring case. Keep avatar changes available. **Play solo** uses `Player` locally when blank. Leave the input empty in both cases. Solo selection lists every game automatically and never opens a socket.
