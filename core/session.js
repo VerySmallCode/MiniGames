@@ -189,7 +189,7 @@ function runSession(games, clean, limit, lobbyDirectory) {
 
   function join(msg, now) {
     const reject = why => send({t:'reject', to:msg.id, why});
-    if (msg.version !== protocol) return reject('Update MiniGames and try again.');
+    if (msg.version !== protocol) return reject('Update VerySmallGames and try again.');
     if (member(msg.id)) return publish();
     if (msg.viaList && (!state.listed || state.count)) return reject('This lobby is no longer listed.');
     if (!['lobby','over'].includes(state.phase)) return reject('Game in progress. Join between rounds.');

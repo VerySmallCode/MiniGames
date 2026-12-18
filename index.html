@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111026">
-<title>MiniGames</title>
+<title>VerySmallGames</title>
 <link rel="icon" type="image/png" sizes="180x180" href="lobby/pond-pal.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="lobby/pond-pal.svg">
 <style>
@@ -21,7 +21,7 @@
 <div id="space" aria-hidden="true"></div>
 <main id="home">
   <form id="entry" autocomplete="off">
-    <h1 class="brand"><img src="lobby/minigames.svg" alt="MiniGames"></h1>
+    <h1 class="brand"><img src="lobby/VerySmallGames.svg" alt="VerySmallGames"></h1>
     <div id="preferences">
       <div id="identity">
         <button type="button" id="avatar" title="Change avatar" aria-label="Change avatar"></button>
@@ -49,11 +49,22 @@
       <ul id="publicRooms"></ul>
     </section>
   </form>
+  <button type="button" id="openChangelog" data-icon="history" aria-haspopup="dialog" aria-controls="changelog">Changelog</button>
+  <dialog id="changelog" aria-labelledby="changelogTitle" closedby="any">
+    <header>
+      <h2 id="changelogTitle">Changelog</h2>
+      <button type="button" id="closeChangelog" data-icon="close" aria-label="Close changelog"></button>
+    </header>
+    <ul tabindex="0" aria-label="Updates">
+      <li><time datetime="2026-12-18">Dec 18, 2026</time>Page rename and redesign</li>
+      <li><time datetime="2026-12-17">Dec 17, 2026</time>Page created. First four games added (Snake, Quick Draw, BigSnake, Ink Tide)</li>
+    </ul>
+  </dialog>
 </main>
 <main id="hub" hidden>
   <header class="nav">
     <button id="exitHub" class="quiet" data-icon="exit">Leave</button>
-    <h1 class="brand"><img src="lobby/minigames.svg" alt="MiniGames"></h1>
+    <h1 class="brand"><img src="lobby/VerySmallGames.svg" alt="VerySmallGames"></h1>
     <button id="share" title="Copy lobby code"><span>Lobby code</span><strong id="code"></strong><i data-icon="copy"></i></button>
   </header>
   <h2 id="pickTitle">Choose a game</h2>

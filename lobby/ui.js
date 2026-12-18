@@ -8,6 +8,7 @@ function element(tag, className='', text='') {
 
 const paths = {
   plus:'M12 5v14M5 12h14',
+  history:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2',
   refresh:'M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14 1l1 2M4 13l1 2a8 8 0 0 0 14 1',
   join:'M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h12m-5-5 5 5-5 5',
   exit:'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M9 12h12m-5-5 5 5-5 5',

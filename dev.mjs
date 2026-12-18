@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const host = '127.0.0.1';
 const port = 8000;
 const preview = `http://${host}:${port}/`;
-console.log('Starting MiniGames preview...');
+console.log('Starting VerySmallGames preview...');
 const root = await realpath(fileURLToPath(new URL('.', import.meta.url)));
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
@@ -84,8 +84,8 @@ server.on('error', async error => {
   const html = await fetch(preview, { redirect: 'error', signal: AbortSignal.timeout(2000) })
     .then(response => response.ok ? response.text() : '')
     .catch(() => '');
-  if (html.includes('<title>MiniGames</title>') && html.includes("new EventSource('/_reload')")) {
-    console.log('MiniGames is already running.');
+  if (html.includes('<title>VerySmallGames</title>') && html.includes("new EventSource('/_reload')")) {
+    console.log('VerySmallGames is already running.');
     printLinks();
     return;
   }

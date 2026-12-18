@@ -48,6 +48,7 @@ function menu(join = false, busy = false) {
   $('room').required = join;
   $('error').hidden = true;
   $('solo').hidden = join;
+  $('openChangelog').hidden = join || busy;
   for (const id of ['primary','playerAlias','room','solo','avatar','shuffle']) $(id).disabled = busy;
   $('avatar').replaceChildren(avatarFace(avatar));
   $('primary').replaceChildren(icon(join?'join':'plus'),join?'Join with code':'Create lobby');
@@ -87,7 +88,7 @@ function exit(message = '') {
   if (!$('preferences').contains($('identity'))) $('publicOption').before($('identity'));
   $('home').hidden = false;
   document.body.dataset.screen = 'home';
-  document.title = 'MiniGames';
+  document.title = 'VerySmallGames';
   menu(!!message && joining);
   if (message) fail(message);
   focusEntry();
@@ -115,7 +116,7 @@ function launch(game,publicCode) {
   try {
     const current = worker = createWorker();
     current.onerror = () => {
-      if (worker === current) exit('Game worker stopped. Reopen MiniGames in a regular browser tab.');
+      if (worker === current) exit('Game worker stopped. Reopen VerySmallGames in a regular browser tab.');
     };
     current.onmessage = ({data}) => {
       if (worker !== current) return;
@@ -136,7 +137,7 @@ function launch(game,publicCode) {
     current.postMessage({t:'open',me,name:clean($('playerAlias').value),host,solo,avatar,game,code,
       listed,viaList:!!publicCode});
   } catch {
-    exit('Could not start the game worker. Open MiniGames in a browser.');
+    exit('Could not start the game worker. Open VerySmallGames in a browser.');
   }
 }
 
@@ -168,7 +169,7 @@ function switchScreen(game) {
     $('leave').textContent = solo?'Back':'Leave';
     if (game.id === 'quick-draw' || game.id === 'big-snake') $('leave').prepend(icon(solo?'back':'exit'));
   }
-  document.title = 'MiniGames • '+(game?.name || 'Lobby');
+  document.title = 'VerySmallGames • '+(game?.name || 'Lobby');
   activeView = game ? views.get(game.id) : null;
   $('chatLabel').textContent = activeView?.chat?.title || 'Lobby chat';
   $('message').placeholder = activeView?.chat?.placeholder || 'Type a message…';
@@ -217,6 +218,11 @@ $('avatar').onclick = $('shuffle').onclick = () => {
   avatar = (avatar+1)%palette.length;
   $('avatar').replaceChildren(avatarFace(avatar));
 };
+$('openChangelog').onclick = () => {
+  $('changelog').showModal();
+  $('changelog').querySelector('ul').scrollTop = 0;
+};
+$('closeChangelog').onclick = () => $('changelog').close();
 $('refreshRooms').onclick = () => browseRooms(true);
 $('secondary').onclick = () => {
   if (connecting) return exit();

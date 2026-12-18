@@ -1,15 +1,15 @@
-# MiniGames — project guide for Codex
+# VerySmallGames — project guide for Codex
 
 ## Start here
 
-[VerySmallCode/MiniGames](https://github.com/VerySmallCode/MiniGames) is a static browser game collection. Read the current `index.html` and the relevant source files below before editing. Treat the checked-out code as the source of truth. Update this guide when setup or behavior changes.
+[VerySmallCode/VerySmallGames](https://github.com/VerySmallCode/VerySmallGames) is a static browser game collection. Read the current `index.html` and the relevant source files below before editing. Treat the checked-out code as the source of truth. Update this guide when setup or behavior changes.
 
 - Work and test locally. **Use Git only when the user explicitly requests it**, and only for the requested operations. This includes read-only checks, staging, committing, fetching, pulling, pushing, switching branches and merging.
 - When the user requests staging or a push, run `git add -A` from the repository root to include all new files, modifications and deletions. For a push, commit all pending changes on `develop` and push `develop` to `origin` first.
 - For a release to `main`, wait for the `develop` push to succeed, then fast-forward `main` to that same commit and push `main`. Verify that both local and remote branches match. Keep `develop` checked out for ongoing work.
 - Keep vanilla HTML, CSS, JavaScript, Canvas 2D and native browser APIs. Preserve direct opening from disk with the project files together. No build, packages, accounts, API keys or dedicated game server are required.
 - Keep the Space Grotesk font embedded in `index.html` and its SIL Open Font License notice intact. Avoid reformatting the base64 data. Prefer small, readable changes.
-- Keep `README.md` minimal. Use the MiniGames title, a linked bullet per game and a 320 × 180 preview from actual gameplay under each. Keep the 16:9 PNGs in `screenshots/`.
+- Keep `README.md` minimal. Use the VerySmallGames title, a linked bullet per game and a 320 × 180 preview from actual gameplay under each. Keep the 16:9 PNGs in `screenshots/`.
 - For solo and multiplayer cards, crop actual gameplay screenshots to 16:9 and save them as 640 × 360 WebP files in `lobby/thumbnails/` (quality 80). Keep the full-size PNGs for the README. Quick Draw's card uses the HOLD scene.
 - If a standalone Snake download is requested, bundle the necessary sources and license into `Snake.html` for delivery. Avoid maintaining a second implementation.
 
@@ -21,7 +21,7 @@ For design work, open [Snake](http://127.0.0.1:8000/?preview=snake), [Quick Draw
 
 Alternatively, open `index.html` directly or run `python -m http.server 8000 --bind 127.0.0.1` from the repository root. The Windows Python launcher also supports `py -m http.server 8000 --bind 127.0.0.1`. Multiplayer still needs internet access to the relay.
 
-GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.io/MiniGames/](https://verysmallcode.github.io/MiniGames/). Use relative paths. Keep the default domain and the case-sensitive `/MiniGames/` path. Leave personal-site settings and DNS alone. After an authorized release, check the Pages deployment and reload all playing clients so they use the same version.
+GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.io/VerySmallGames/](https://verysmallcode.github.io/VerySmallGames/). Use relative paths. Keep the default domain and the case-sensitive `/VerySmallGames/` path. Leave personal-site settings and DNS alone. After an authorized release, check the Pages deployment and reload all playing clients so they use the same version.
 
 **Before every release to `main`**, keep the design previews available locally through `dev.mjs`. Verify that the production HTML contains no preview loader, the published site excludes the preview scripts and styles, and adding `?preview=snake` to the production version opens the normal home screen. If the loader is still in `index.html`, move it into `dev.mjs` before publishing.
 
@@ -33,7 +33,7 @@ GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.i
 | `lobby/pond-pal.svg`, `lobby/pond-pal.png` | Pond pal favicon and matching 180 × 180 PNG fallback. |
 | `lobby/ui.js`, `lobby/style.css` | Entry, avatars, icons, player lists, game cards, chat rendering and shared layout. |
 | `lobby/buttons.js`, `tests/buttons.cjs` | Shared button feedback and activation. Run `node tests/buttons.cjs` for simulated interrupted presses and pointer capture. |
-| `lobby/pond.css`, `lobby/minigames.svg`, `lobby/pond.svg`, `lobby/fly.svg` | Pond menus, wordmark and scenery for home, join, lobby voting and solo selection. Keep the games' themes independent. |
+| `lobby/pond.css`, `lobby/VerySmallGames.svg`, `lobby/pond.svg`, `lobby/fly.svg` | Pond menus, wordmark and scenery for home, join, lobby voting and solo selection. Keep the games' themes independent. |
 | `core/games.js` | Catalog, online player limits, name cleaning and Blob worker creation. |
 | `core/app.js` | Page lifecycle, input, active screen, worker messages, copy code, rematches and chat focus. |
 | `core/session.js` | Host clock, socket, lobby membership, votes, snapshots, kicks, timeouts and host migration. |
@@ -57,6 +57,7 @@ Every game must support offline solo practice. Register its ID, display name, on
 - Show button press feedback only while held. Suppress native context menus on buttons and preserve them in text fields. Pointer activation requires a matching press, release and click over the same button. Clear interrupted presses and keep keyboard and assistive activation available.
 - The name field and avatar picker move together between home, join and the solo chooser. Start with the green frog and keep the chosen avatar across menus. Keep the lobby chat readable as it moves between the light menu and each game.
 
+- The home screen’s **Changelog** opens a dialog. Keep the dated entries in `index.html` under `#changelog`, newest first, with one short description each.
 - Player names are optional. Trim typed names and limit them to 14 characters. **Create lobby** and **Join lobby** assign a random name when blank. The host adds a numeric suffix to resolve generated name collisions and rejects duplicate typed names, ignoring case. Keep avatar changes available. **Play solo** uses `Player` locally when blank. Leave the input empty in both cases. Solo selection lists every game automatically and never opens a socket.
 - Lobbies default to private. Turn on **Public lobby** before creating one to list it. **Join lobby** shows open public lobbies and a separate code field. Selecting **Join** on a row bypasses the field. Keep code entry available even when discovery is unavailable. Reset the switch after leaving.
 - One lobby supports 32 members and one shared match. Use an eight-character lobby code. New players can join while voting or between rounds. Joining between rounds returns everyone to the chooser. Reject duplicate names, full lobbies and active-round joins clearly. Spectator joins and concurrent matches are outside the current scope.
