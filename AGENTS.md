@@ -15,7 +15,7 @@
 
 ## Run and publish
 
-Run `node dev.mjs` from the repository root. In VS Code, Ctrl+click the printed [live preview](http://127.0.0.1:8000/) link. If the preview is already running, the command prints the links again and exits. Saves to game assets reload the page and reset the session. For multiplayer testing, use [manual refresh](http://127.0.0.1:8000/?manual) in each tab. Stop a foreground server with Ctrl+C. The preview inserts the reload script only in served HTML. It binds to loopback and uses no packages.
+Run `node dev.mjs` from the repository root. In VS Code, Ctrl+click the printed [live preview](http://127.0.0.1:8000/) link. If the preview is already running, the command prints the links again and exits. Saves to game assets reload the page and reset the session. For multiplayer testing, use [manual refresh](http://127.0.0.1:8000/?manual) in each tab. Stop a foreground server with Ctrl+C. Only the local server injects live reload and the design scripts for supported `?preview=` URLs. It binds to loopback and uses no packages.
 
 For design work, open [Snake](http://127.0.0.1:8000/?preview=snake), [Quick Draw](http://127.0.0.1:8000/?preview=quick-draw), [BigSnake](http://127.0.0.1:8000/?preview=big-snake) or [Ink Tide](http://127.0.0.1:8000/?preview=ink-tide). Snake opens with four players. The other three previews open with eight players and expanded scoreboards. All start paused with the real game views and simulated chat without a relay. Use **Preview** at the bottom left to change game or scene. **Live** runs the game engine against simulated opponents. Press **H** to hide or restore the panel, or double-click to restore it. Reloading rebuilds the scene selected in the URL from its starting values. Run `node tests/preview.cjs` to validate the fixtures.
 
@@ -23,7 +23,7 @@ Alternatively, open `index.html` directly or run `python -m http.server 8000 --b
 
 GitHub Pages publishes from **`main` → `/ (root)`** at [verysmallcode.github.io/VerySmallGames/](https://verysmallcode.github.io/VerySmallGames/). Use relative paths. Keep the default domain and the case-sensitive `/VerySmallGames/` path. Leave personal-site settings and DNS alone. After an authorized release, check the Pages deployment and reload all playing clients so they use the same version.
 
-**Before every release to `main`**, keep the design previews available locally through `dev.mjs`. Verify that the production HTML contains no preview loader, the published site excludes the preview scripts and styles, and adding `?preview=snake` to the production version opens the normal home screen. If the loader is still in `index.html`, move it into `dev.mjs` before publishing.
+**Before every release to `main`**, keep the design previews available locally through `dev.mjs`. Verify that the production HTML contains no preview loader, the published site excludes the preview scripts and styles, and adding `?preview=snake` to the production version opens the normal home screen. Keep the loader in `dev.mjs` and the GitHub Pages exclusions in `_config.yml`.
 
 ## Architecture
 

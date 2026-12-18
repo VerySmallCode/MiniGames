@@ -1,0 +1,6 @@
+# Keep local development tools out of the GitHub Pages build.
+exclude:
+  - preview
+  - dev.mjs
+  - tests
+  - AGENTS.md

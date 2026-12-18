@@ -187,17 +187,6 @@
 <script src="lobby/buttons.js"></script>
 <script src="lobby/ui.js"></script>
 <script src="core/app.js"></script>
-<script>
-if (['127.0.0.1','localhost','[::1]'].includes(location.hostname) &&
-    games.some(game => game.id === new URLSearchParams(location.search).get('preview'))) {
-  for (const file of ['scenes','controls']) {
-    const script = document.createElement('script');
-    script.async = false;
-    script.src = 'preview/'+file+'.js';
-    document.body.append(script);
-  }
-}
-</script>
 </body>
 <!--
 Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)

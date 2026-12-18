@@ -16,6 +16,7 @@ const types = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wav': 'audio/wav'
 };
+const previewGames = ['snake','quick-draw','big-snake','ink-tide'];
 const clients = new Set();
 let revision = Date.now();
 let timer;
@@ -28,7 +29,7 @@ function isAsset(name) {
 function printLinks() {
   console.log(`  Live preview     ${preview}`);
   console.log(`  Manual refresh   ${preview}?manual`);
-  for (const id of ['snake','quick-draw','big-snake','ink-tide']) {
+  for (const id of previewGames) {
     console.log(`  ${id==='snake'?'Four players ':'Eight players'}    ${preview}?preview=${id}`);
   }
 }
@@ -64,6 +65,10 @@ const server = createServer(async (req, res) => {
     if (!file.startsWith(root + sep)) return res.writeHead(404).end();
     const version = revision;
     let body = await readFile(file);
+    if (name === 'index.html' && previewGames.includes(url.searchParams.get('preview'))) {
+      const scripts = '<script src="preview/scenes.js"></script><script src="preview/controls.js"></script>';
+      body = body.toString().replace('</body>',scripts + '</body>');
+    }
     if (name.endsWith('.html') && !url.searchParams.has('manual')) {
       const reload = `<script>
         new EventSource('/_reload').onmessage = event => {
