@@ -1,44 +1,188 @@
+/* Open sky. The scene spans the viewport behind two independent scroll areas. */
 [data-screen="quick-draw"]{
-  --accent:#ffcf77;--stroke:#724036;
-  background:radial-gradient(ellipse at 50% 40%,#793835,#261622) fixed;color:#fff4d8;
+  --paper:#f7f5e9;--ink:#181713;--muted:#69685f;--stroke:#cfcdc1;--accent:#bb280a;
+  color-scheme:light;background:var(--paper);color:var(--ink);
+  font:400 17px/1.24 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em;
 }
 [data-screen="quick-draw"] #space{display:none}
-#drawTitle,#drawSignal{font-family:Georgia,serif;font-weight:900;text-transform:uppercase;letter-spacing:-.04em}
-#drawTitle{font-size:28px;color:var(--accent)}
-#quick-draw{position:relative;overflow:hidden;border:3px solid #ffc779;border-radius:16px;background:#30172a}
+[data-screen="quick-draw"] #game[data-room]{
+  container-type:size;display:grid;position:relative;width:100%;min-width:0;height:max(520px,100svh);
+  padding:0;gap:0;grid-template-areas:none;grid-template-columns:4% 19% 1fr 20% 4%;
+  grid-template-rows:13.5% 5% 48% 1fr;
+}
+[data-screen="quick-draw"] #arena,#quick-draw{display:contents}
+[data-screen="quick-draw"] .bar{
+  grid-area:1/2/2/-2;height:auto;margin:0;font-size:clamp(14px,1.42cqw,26px);
+}
+#drawTitle{font-size:clamp(25px,2.95cqw,58px);letter-spacing:-.055em;font-weight:900;line-height:1}
+[data-screen="quick-draw"] .tools{font-size:inherit;gap:1.55cqw;font-weight:600;letter-spacing:-.035em}
+[data-screen="quick-draw"] .tools button{min-height:44px;letter-spacing:inherit;gap:.45em}
+[data-screen="quick-draw"] #round{
+  position:absolute;left:50%;transform:translateX(-50%);font-weight:500;color:var(--muted);
+}
+[data-screen="quick-draw"] #manage:after{content:attr(data-players)}
+[data-screen="quick-draw"] #copy{color:inherit;font:inherit;font-size:.88em;letter-spacing:0}
+[data-screen="quick-draw"] #game[data-room="yes"] #leave:before{
+  content:"";height:1.3em;border-left:1px solid var(--stroke);margin-right:1.05cqw;
+}
+
+/* The reaction target stays put through every round and signal. */
 #target{
-  position:relative;width:100%;display:flex;flex-direction:column;isolation:isolate;
-  background:url(desert.svg) center/cover;aspect-ratio:16/9;min-height:260px;user-select:none;
-  transition:none;touch-action:manipulation;
+  grid-area:2/1/-1/-1;align-self:stretch;width:100%;height:100%;position:relative;
+  display:block;isolation:isolate;overflow:hidden;container-type:size;opacity:1;
+  background:var(--paper);color:var(--ink);-webkit-text-fill-color:currentColor;
 }
 #target:enabled.pressing{transform:none}
-#target:focus-visible{outline-offset:-6px}
-#drawSignal{font-size:clamp(38px,7vw,100px);line-height:1;color:#521d22;text-shadow:0 3px #ffec93;pointer-events:none}
-#drawHint{position:absolute;bottom:6%;padding:7px 12px;font-size:clamp(13px,1.4vw,18px);color:#fff3db;background:#30172aea;border-radius:8px}
-#target.go{background:#64f6bd}
-#target.go #drawSignal{color:#153834;text-shadow:0 4px white}
-/* Reserve the rematch status line throughout play so the target and chat stay still. */
+#target:focus-visible{outline-offset:-5px}
+#target:after{
+  content:"";position:absolute;inset:auto 0 0;height:40%;background:url(desert.svg) center/100% 100% no-repeat;
+  pointer-events:none;
+}
+#drawSun{
+  position:absolute;bottom:9%;left:50%;transform:translateX(-50%);width:min(43cqw,86cqh);
+  aspect-ratio:1;border-radius:50%;background:#ff2b08;display:grid;place-items:center;
+  container-type:inline-size;pointer-events:none;
+}
+#drawSignal{font-weight:900;font-size:18cqw;line-height:1;letter-spacing:-.065em;white-space:nowrap}
+#target.hold #drawSignal{
+  width:81.5%;aspect-ratio:478/138;background:url(hold.svg) center/contain no-repeat;
+  margin-top:4.2%;font-size:0;
+}
+#target.go #drawSun{background:#25c56e}
+#target.go #drawSignal{font-size:24cqw}
+#drawHint{
+  position:absolute;z-index:1;left:0;right:0;bottom:5%;color:var(--paper);pointer-events:none;
+  font-size:clamp(14px,1.52cqw,28px);line-height:1.2;letter-spacing:-.035em;
+}
+
+/* Score rows include space for rematch status, even while shots are pending. */
 #race{
-  --row:86px;--pad:14px;
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));
-  grid-auto-rows:var(--row);gap:8px;padding:var(--pad);overflow-y:auto;
-  height:calc(var(--row) + 2 * var(--pad));
+  grid-area:3/2;position:relative;min-height:0;min-width:0;align-self:stretch;
+  display:grid;grid-auto-rows:max(36px,12.5%);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#bbb9ac transparent;
+  font-size:clamp(14px,min(1.5cqw,2.62cqh),28px);padding-right:2.5cqw;
 }
-#race div{display:grid;align-content:start;gap:4px;padding:8px 12px;border:1px solid #905644;border-radius:9px;font-size:14px}
-#game[data-room="no"] #race{grid-template-columns:repeat(2,minmax(0,1fr))}
-#game[data-room="no"] #race div{align-content:center}
-#race .mine{border-color:var(--accent)}
-#race strong{color:var(--accent);font-size:19px}
-#race b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#race small{color:#f3c9a9}
-#quick-draw #overlay{bottom:auto;width:100%;aspect-ratio:16/9;min-height:260px;background:#2e112783}
-#quick-draw #box{background:#371b25;color:#fff2d6;border:2px solid #ffa251}
-[data-screen="quick-draw"] #game #chat{background:#341e2a}
-[data-screen="quick-draw"] #message{background:#20141e}
-[data-screen="quick-draw"] #game #send{background:#ffca71;box-shadow:none}
-@media(max-width:600px){
-  #drawTitle{font-size:17px}
-  #race{--row:82px;--pad:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #race div{font-size:13px;padding:7px}
+#race div{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr;
+  align-items:center;column-gap:.52em;position:relative;min-width:0;
 }
-@media(max-width:390px){#game[data-room="yes"] #drawTitle{font-size:14px;max-width:60px}}
+#race b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.04em}
+#race .mine b:after{content:"You";font-size:.77em;font-weight:500;margin-left:.5em;letter-spacing:-.02em;color:var(--muted)}
+#race strong{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#race small{position:absolute;right:0;top:calc(50% + .46em);color:var(--muted);font-size:max(10px,.65em)}
+#race div:has(small)>:is(b,strong){transform:translateY(-.37em)}
+#game[data-room="no"] #race{grid-auto-rows:auto;align-content:start;gap:2em;padding-right:0}
+#game[data-room="no"] #race div{display:flex;flex-direction:column;align-items:start;gap:.35em}
+#game[data-room="no"] #race div:before{display:none}
+#game[data-room="no"] #race b{color:var(--muted);font-weight:500}
+#game[data-room="no"] #race strong{font-size:1.65em}
+
+/* Chat uses the same player marks as the score list. */
+[data-screen="quick-draw"] #game #chat{
+  grid-area:3/4;position:relative;min-height:0;height:auto;margin:0;padding:0;
+  background:none;border:0;border-radius:0;box-shadow:none;
+}
+[data-screen="quick-draw"] #game #chatTitle{
+  font-size:clamp(18px,1.95cqw,36px);padding:0;gap:.52em;letter-spacing:-.05em;
+}
+[data-screen="quick-draw"] #chatTitle svg{width:1.04em;height:1.04em;color:inherit}
+[data-screen="quick-draw"] #closeChat{display:flex;margin-left:auto;color:var(--muted);font-size:.84em;min-width:32px}
+[data-screen="quick-draw"] #chatLog{
+  font:400 clamp(14px,min(1.36cqw,2.38cqh),26px)/1.33 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.028em;
+  padding:0;margin:1.4cqw 0 .45cqw;scrollbar-width:thin;scrollbar-color:#bbb9ac transparent;container-type:size;
+}
+[data-screen="quick-draw"] #chatLog p{margin:0;min-height:clamp(1.66em,12.5cqh,2.3em);padding-left:1.82em}
+[data-screen="quick-draw"] #chatLog b{font:inherit;color:inherit;font-weight:700;letter-spacing:-.04em}
+[data-screen="quick-draw"] #chatLog b:before{width:1.31em;vertical-align:middle;margin:0 .51em .1em -1.82em}
+[data-screen="quick-draw"] #chatLog:empty:before{content:"Say hello!";color:var(--muted);font:inherit}
+[data-screen="quick-draw"] #chatForm{padding:0;gap:0;border:0;border-bottom:1px solid currentColor}
+[data-screen="quick-draw"] #message{
+  border:none;box-shadow:none;padding:0;background:none;color:inherit;caret-color:currentColor;
+  font:inherit;font-size:clamp(16px,1.42cqw,26px);height:max(44px,3.8cqw);letter-spacing:-.03em;
+}
+[data-screen="quick-draw"] #chatForm:focus-within{box-shadow:0 1px currentColor}
+[data-screen="quick-draw"] #message::placeholder{font-size:inherit;color:var(--muted)}
+[data-screen="quick-draw"] #send{background:none;color:inherit;font-size:clamp(18px,1.55cqw,30px)}
+[data-screen="quick-draw"] #chatHelp{display:none}
+
+/* Results occupy the sun. The leaderboard and chat stay usable. */
+#quick-draw .overlaySlot{
+  grid-area:2/3/-1/4;position:relative;place-self:end center;bottom:7.785cqh;
+  width:min(43cqw,74.39cqh);aspect-ratio:1;pointer-events:none;container-type:inline-size;
+}
+#quick-draw #box{background:none;color:var(--ink);padding:0;width:85%;margin-bottom:5%}
+#quick-draw #heading{font-size:clamp(23px,10.5cqw,92px);font-weight:900;line-height:1;letter-spacing:-.06em}
+#quick-draw #desc{font-size:clamp(14px,4.6cqw,30px);margin:.65em 0 1.15em;letter-spacing:-.025em}
+#quick-draw #start,[data-screen="quick-draw"] #kick{
+  background:var(--ink);color:var(--paper);box-shadow:none;border-radius:4em;
+}
+#quick-draw #start{font-size:clamp(15px,4.7cqw,32px);width:auto;padding:.66em 1.45em;min-height:40px}
+#quick-draw #back{display:flex;margin:.5em auto 0;font-size:clamp(14px,4cqw,25px)}
+#quick-draw #count{color:inherit;text-shadow:none}
+[data-screen="quick-draw"] dialog.panel{background:var(--paper);color:var(--ink);border:0;box-shadow:none}
+[data-screen="quick-draw"] dialog :is(.remove,.quiet){color:inherit;background:none;border-color:var(--stroke)}
+[data-screen="quick-draw"] dialog li+li{border-color:var(--stroke)}
+
+@media(max-width:1060px),(max-height:640px){
+  [data-screen="quick-draw"] #game[data-room]{grid-template-columns:3% 22% 1fr 22% 3%}
+  #race{padding-right:1cqw;font-size:clamp(13px,1.58cqw,16px);grid-auto-rows:max(31px,12.5%)}
+  #race div{column-gap:.33em}
+  #race .mine b:after{font-size:10px}
+  [data-screen="quick-draw"] #chatLog{font-size:13px}
+}
+@media(max-width:780px),(max-aspect-ratio:6/5){
+  [data-screen="quick-draw"] #game[data-room]{
+    --stage:clamp(285px,76vw,55svh);--scores:144px;
+    height:max(100svh,calc(64px + var(--stage) + var(--scores) + 205px));
+    grid-template-columns:100%;grid-template-rows:64px var(--stage) 1fr var(--scores);
+  }
+  [data-screen="quick-draw"] #game[data-room="no"]{
+    height:max(100svh,500px);grid-template-rows:64px 1fr clamp(106px,17svh,190px);
+  }
+  [data-screen="quick-draw"] .bar{grid-area:1/1;padding:0 4cqw;font-size:14px;gap:2.5cqw}
+  #drawTitle{font-size:clamp(19px,5.55cqw,32px)}
+  [data-screen="quick-draw"] #round{position:static;transform:none;white-space:nowrap;margin:0 auto}
+  [data-screen="quick-draw"] .tools{display:contents}
+  [data-screen="quick-draw"] #copy{font-size:0;min-width:24px}
+  [data-screen="quick-draw"] .tools #copy svg{display:block;width:18px;height:18px}
+  [data-screen="quick-draw"] #game[data-room="yes"] #leave:before,[data-screen="quick-draw"] #leave svg{display:none}
+  #target{grid-area:2/1}
+  #drawSun{width:min(74cqw,79cqh);top:50%;bottom:auto;transform:translate(-50%,-50%)}
+  #target:after{
+    --diameter:min(74cqw,79cqh);
+    top:calc(50% + var(--diameter)*.19);height:auto;
+    background:url(desert.svg) center top/127% calc(var(--diameter)*.4) no-repeat,
+      linear-gradient(transparent calc(var(--diameter)*.37),var(--ink) calc(var(--diameter)*.37));
+  }
+  #drawHint{font-size:clamp(12px,3.55cqw,18px);bottom:calc(25% - min(17cqw,18cqh));transform:translateY(50%)}
+  #quick-draw .overlaySlot{grid-area:2/1;place-self:center;bottom:0;width:min(83cqw,400px);height:100%;aspect-ratio:auto}
+  #quick-draw #box{width:100%;margin-bottom:0}
+  #quick-draw #heading{font-size:clamp(22px,8cqw,34px)}
+  #quick-draw #desc{margin:.5em 0 .75em}
+  #quick-draw #back{margin-top:.25em}
+  #race{grid-area:4/1;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:50%;padding:6px 3cqw;font-size:clamp(12px,3.4cqw,17px)}
+  #race div{grid-template-columns:auto minmax(0,1fr);grid-template-rows:1.55em 1.3em 1.1em;align-content:center;padding:0 .55cqw}
+  #race div:before{width:1.25em}
+  #race strong,#race small{position:static;grid-column:1/-1;justify-self:center}
+  #race div:has(small)>:is(b,strong){transform:none}
+  #race .mine b:after{display:none}
+  #race .mine b{text-decoration:underline;text-underline-offset:.14em}
+  #game[data-room="no"] #race{grid-area:3/1;grid-template-columns:1fr 1fr;align-content:center;padding:0;gap:0}
+  #game[data-room="no"] #race div{align-items:center}
+  [data-screen="quick-draw"] #game #chat{
+    grid-area:3/1;background:var(--ink);color:var(--paper);--muted:#c5c2b6;
+    padding:0 5cqw 18px;
+  }
+  [data-screen="quick-draw"] #game #chatTitle{font-size:18px;min-height:40px}
+  [data-screen="quick-draw"] #closeChat{min-height:40px}
+  [data-screen="quick-draw"] #chatLog{font-size:14px;margin:6px 0}
+  [data-screen="quick-draw"] #chatLog p{min-height:clamp(1.65em,12.5cqh,2.05em)}
+  [data-screen="quick-draw"] #game.chatClosed[data-room="yes"]{
+    height:max(100svh,calc(64px + var(--stage) + var(--scores)));grid-template-rows:64px 1fr 0 var(--scores);
+  }
+}
+@media(max-width:390px){
+  [data-screen="quick-draw"] .bar{font-size:12px;gap:5px;padding:0 3cqw}
+  [data-screen="quick-draw"] #manage{gap:3px}
+  [data-screen="quick-draw"] #game.chatClosed #manage:after{display:none}
+}

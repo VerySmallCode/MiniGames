@@ -99,6 +99,17 @@ dialog form{display:flex;padding:18px;gap:16px}
 }
 .bar{grid-area:bar;justify-content:space-between;gap:8px;height:40px;margin-bottom:12px}
 #game #chat{grid-area:chat;min-width:0}
+#openChat,#closeChat{display:none}
+#game.chatClosed #openChat{display:flex}
+#game.chatClosed #chat{display:none}
+/* Quick Draw and BigSnake pair the same player marks with scores and messages. */
+#race div:before,#bigScores div:before,:is([data-screen="quick-draw"],[data-screen="big-snake"]) #chatLog b:before{
+  content:"";display:inline-block;width:1.5em;aspect-ratio:1;border-radius:50%;flex:none;
+  background:radial-gradient(ellipse 4.7% 9% at 39% 50%,var(--ink) 88%,transparent),
+    radial-gradient(ellipse 4.7% 9% at 61% 50%,var(--ink) 88%,transparent),var(--burst);
+  mask:radial-gradient(circle closest-side,#000 76%,transparent 77%),
+    repeating-conic-gradient(#000 0 11deg,transparent 11deg 19deg,#000 19deg 30deg);
+}
 #game #chatTitle{display:flex;align-items:center;font-size:18px;padding:14px;gap:10px}
 #arena{min-width:0;grid-area:board}
 .tools{gap:17px;font-size:15px}

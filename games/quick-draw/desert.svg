@@ -1,22 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">
- <defs>
-  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#aa2c34"/><stop offset=".46" stop-color="#ff8540"/><stop offset=".78" stop-color="#ffd677"/></linearGradient>
-  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffab6"/><stop offset="1" stop-color="#ffb135"/></linearGradient>
-  <path id="cactus" d="M-12 0v-91q-38 0-38-31v-40a9 9 0 0 1 18 0v36q0 13 20 13v-85a12 12 0 0 1 24 0v59q21 0 21-14v-26a8 8 0 0 1 16 0v35q0 22-37 25V0Z"/>
- </defs>
- <path fill="url(#sky)" d="M0 0h960v540H0z"/>
- <circle fill="url(#sun)" cx="480" cy="279" r="155"/>
- <path fill="#ffb559" d="M0 125h110l37 9h70l69 8H0ZM680 195l51-9h102l52-9h75v18ZM229 222l38-5h147l-38 5Z"/>
- <path fill="#e17131" d="M0 366l290-65 71 50 42 5 37 26 100-23 27-35 41-4 64-70 288 132v158H0Z"/>
- <path fill="#b74325" d="M0 249l110-8 9-68 23-8 10-46 93 1 13 78 28 2 14 92 43 23 5 18 74 40 77 17 95-28 41-44 35-5 24-110 41-4 19 102 17 6 30 39 159-86v280H0Z"/>
- <path fill="#852733" d="M0 310l114-120 6 43 40-2 14-99 29-8-4 133 20 5 5-45 19 84 80 74 181 35 149-41 51-61 14-89 16 82 32 20 37-77 11-128 113 2 8 57 29 14 46 2v350H0Z"/>
- <path fill="#602033" d="M0 325l156 9 147 76 129 16 167-17 172-46 189-41v218H0Z"/>
- <g fill="#30172a">
-  <use href="#cactus" transform="translate(145 449) scale(1.11)"/>
-  <use href="#cactus" transform="translate(242 466) scale(-.4 .4)"/>
-  <use href="#cactus" transform="translate(861 423) scale(-1.35 1.35)"/>
-  <use href="#cactus" transform="translate(754 483) scale(.57)"/>
-  <path d="M0 394l146 34 31 16 72 8 102 41 231 3 202-45 80-57 96-20v166H0Z"/>
- </g>
- <path fill="#ffdf91" d="m470 87-24-11-17 4 18 1 22 13 11-10 27-10-28 5Zm99 27-17-7h-13l18 5 12 7 11-7 12-3-13-1Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 200" preserveAspectRatio="none">
+  <path fill="#181713" d="M0 86 75 103H122L157 115H233L260 126H337L366 133H506L536 124H650L694 109H769L797 97H879L925 77H955L1000 59V200H0Z"/>
+  <defs>
+    <path id="cactus" d="M0 7V-123M0-36Q-37-37-37-59V-88M0-17Q44-17 44-44V-68" fill="none" stroke="#181713" stroke-width="17" stroke-linecap="round"/>
+  </defs>
+  <use href="#cactus" transform="translate(208 119) scale(.55)"/>
+  <use href="#cactus" transform="translate(844 101) scale(.43)"/>
 </svg>

@@ -66,7 +66,7 @@
     </section>
     <div id="cards"></div>
     <aside id="chat" class="panel" aria-labelledby="chatTitle">
-      <h2 id="chatTitle" data-icon="chat"><span id="chatLabel">Lobby chat</span></h2>
+      <h2 id="chatTitle" data-icon="chat"><span id="chatLabel">Lobby chat</span><button id="closeChat" aria-label="Close chat" data-icon="close"></button></h2>
       <div id="chatLog" role="log" aria-live="polite" aria-label="Messages"></div>
       <form id="chatForm" autocomplete="off">
         <input id="message" aria-label="Chat message" maxlength="200" placeholder="Type a message…" enterkeyhint="send">
@@ -81,10 +81,11 @@
     <img id="mark" data-title="snake" src="games/snake/wordmark.svg" alt="Snake">
     <strong id="drawTitle" data-title="quick-draw">Quick Draw</strong>
     <strong id="bigTitle" data-title="big-snake">Big<span>Snake</span></strong>
-    <strong id="tideTitle" data-title="ink-tide">Ink<span>Tide</span></strong>
+    <img id="tideTitle" data-title="ink-tide" src="games/ink-tide/wordmark.svg" alt="Ink Tide">
     <div class="tools">
       <span id="round"></span>
       <button id="manage" title="Manage players" aria-label="Manage players" data-icon="people"></button>
+      <button id="openChat" aria-label="Open chat" aria-controls="chat" data-icon="chat"></button>
       <button id="copy" title="Copy lobby code"></button>
       <button id="leave">Leave</button>
     </div>
@@ -100,10 +101,10 @@
     </section>
     <section id="quick-draw" hidden>
       <button id="target">
-        <span id="drawSignal" aria-live="assertive"></span>
+        <span id="drawSun"><span id="drawSignal" aria-live="assertive"></span></span>
         <span id="drawHint"></span>
       </button>
-      <div id="race"></div>
+      <div id="race" role="region" aria-label="Reaction times"></div>
       <div class="overlaySlot"></div>
     </section>
     <section id="big-snake" hidden>
@@ -120,15 +121,22 @@
     </section>
     <section id="ink-tide" hidden>
       <div id="tideStats">
-        <b id="tideTotal"></b>
-        <div id="tideBar"></div>
-        <b id="tideClock"></b>
+        <div id="tideGauge">
+          <div id="tideBar" aria-hidden="true"></div>
+          <b id="tideTotal"></b>
+        </div>
+        <svg id="tideClock" viewBox="0 0 224 80" role="timer" aria-label="Time remaining" fill-rule="evenodd">
+          <path></path>
+          <path transform="translate(94 0)"></path>
+          <path transform="translate(162 0)"></path>
+          <path d="M66 25L71 20H81L86 25V35L81 40H71L66 35Z M66 56L71 51H81L86 56V66L81 71H71L66 66Z"></path>
+        </svg>
       </div>
       <div id="tideFrame">
         <canvas id="tideBoard" width="1536" height="864" aria-label="Ink Tide territory map"></canvas>
         <div class="overlaySlot"></div>
       </div>
-      <div id="tideScores"></div>
+      <div id="tideScores" role="region" aria-label="Territory by player"></div>
       <div id="tideHelp"></div>
     </section>
     <div id="overlay" hidden>

@@ -142,6 +142,7 @@ function launch(game,publicCode) {
 
 function switchScreen(game) {
   const chat = $('chat');
+  $('game').classList.remove('chatClosed');
   const focused = document.activeElement === $('message');
   const oldScroll = chat.hidden ? 0 : $('chatLog').scrollHeight - $('chatLog').scrollTop - $('chatLog').clientHeight;
   $('members').close();
@@ -165,6 +166,7 @@ function switchScreen(game) {
     $('copy').hidden = solo;
     $('copy').replaceChildren(icon('copy'),code);
     $('leave').textContent = solo?'Back':'Leave';
+    if (game.id === 'quick-draw' || game.id === 'big-snake') $('leave').prepend(icon(solo?'back':'exit'));
   }
   document.title = 'MiniGames • '+(game?.name || 'Lobby');
   activeView = game ? views.get(game.id) : null;
@@ -236,6 +238,17 @@ $('back').onclick = () => action('back');
 $('copy').onclick = $('share').onclick = async () => {
   try { await navigator.clipboard.writeText(code); toast('Lobby code copied'); }
   catch { prompt('Copy this lobby code',code); }
+};
+$('closeChat').onclick = () => {
+  $('game').classList.add('chatClosed');
+  // Give Space back to Quick Draw as soon as chat closes.
+  const target = activeView?.chat?.target;
+  (target && !target.disabled ? target : $('openChat')).focus({preventScroll:true});
+};
+$('openChat').onclick = () => {
+  $('game').classList.remove('chatClosed');
+  $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  $('message').focus({preventScroll:true});
 };
 $('chatForm').onsubmit = e => {
   e.preventDefault();

@@ -1,67 +1,202 @@
+/* Chart table. Keep the plot and its ruler at a fixed 16:9 aspect ratio. */
 [data-screen="ink-tide"]{
-  --accent:#095e87;--stroke:#a8dadd;--ink:#09294d;
-  background:linear-gradient(160deg,#e1f9ef,#aeefec 48%,#80d3e2) fixed;color:var(--ink);
+  --paper:#fcf8ed;--ink:#111213;--muted:#62635b;--stroke:#23242265;--accent:#af4100;
+  --bold:"Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;background:var(--paper);color:var(--ink);position:relative;
+  font:400 14px/1.3 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;
 }
 [data-screen="ink-tide"] #space{
-  background:repeating-radial-gradient(ellipse at -10% 110%,transparent 0 42px,#ffffff40 44px 45px,transparent 47px 66px);
+  --cross:radial-gradient(circle,transparent 3.5px,var(--ink) 4px 4.7px,transparent 5px),
+    linear-gradient(var(--ink) 0 0) center/1px 100% no-repeat,
+    linear-gradient(var(--ink) 0 0) center/100% 1px no-repeat;
+  position:absolute;inset:clamp(9px,1vw,22px);background:none;border:1px dashed #2529244d;
 }
-[data-screen="ink-tide"] #space:before{display:none}
-[data-screen="ink-tide"] #game[data-room="no"]{width:min(94vw,1024px,calc((100dvh - 255px)*16/9))}
-[data-screen="ink-tide"] #game[data-room="yes"]{--arena-width:clamp(450px,calc((100dvh - 255px)*16/9),1024px)}
-#tideTitle{
-  font:1000 33px/1 Arial,sans-serif;letter-spacing:-.08em;transform:rotate(-3deg) skew(-7deg);
-  text-shadow:0 3px #fff,0 5px #69c9ce;
+[data-screen="ink-tide"] #space:before,[data-screen="ink-tide"] #space:after{
+  position:absolute;inset:-9px auto auto -9px;width:17px;height:17px;background:var(--cross);
+  opacity:1;content:"";filter:drop-shadow(calc(100vw - 2 * clamp(9px,1vw,22px) - 1px) 0 var(--ink));
 }
-#tideTitle span{color:#0874ae}
-#ink-tide{container-type:inline-size}
-#tideFrame{
-  position:relative;border:4px solid var(--ink);border-radius:18px;overflow:hidden;
-  box-shadow:0 5px 0 #08709c,0 12px 25px #0e548030;
+[data-screen="ink-tide"] #space:after{top:auto;bottom:-9px}
+[data-screen="ink-tide"] #game[data-room]{
+  --head:clamp(64px,12svh,140px);
+  display:grid;position:relative;container-type:inline-size;padding:0;gap:0;min-width:0;
+  width:min(94vw,max(740px,156svh),2100px);
+  height:min(94svh,58vw,1230px);min-height:calc(var(--head) + clamp(396px,75svh,472px));
+  grid-template-columns:max(190px,20%) minmax(0,1fr) 8%;
+  grid-template-areas:"logo stats exit" "scores board board" "chat board board" "tools help help";
+  grid-template-rows:var(--head) auto 1fr 44px;
 }
+[data-screen="ink-tide"] :is(.bar,#arena),#ink-tide{display:contents}
+#tideTitle{grid-area:logo;align-self:center;width:100%;max-height:85%;object-fit:contain;object-position:left}
+#tideStats{grid-area:stats;display:flex;align-items:center;min-width:0;gap:2.4cqw;padding:0 2cqw 0 3.8cqw}
+#tideClock{width:11.5cqw;height:auto;fill:currentColor;stroke:none;flex:none}
+#tideGauge{
+  position:relative;flex:1;display:flex;justify-content:end;align-items:center;
+  height:clamp(23px,2.55cqw,46px);border:clamp(1.5px,.18cqw,3px) solid var(--ink);
+  border-radius:.4cqw;margin:0 2cqw 0 1.1cqw;
+}
+#tideGauge:before{
+  content:"";position:absolute;inset:calc(-1 * var(--head) * .32) -2.35cqw -1.42cqw -2.35cqw;
+  border:1px solid var(--ink);border-top:0;transform:skew(-29deg);pointer-events:none;
+}
+#tideBar{display:flex;position:absolute;inset:0;overflow:hidden;border-radius:.2cqw}
+#tideTotal{
+  position:relative;background:var(--paper);padding:0 .45em;white-space:nowrap;letter-spacing:-.045em;
+  font:900 clamp(14px,1.8cqw,32px)/1 var(--bold);-webkit-text-stroke:.025em;
+}
+#tideFrame{grid-area:board;position:relative;align-self:center;min-width:0;margin-right:-1cqw}
 #tideBoard{display:block;width:100%;height:auto;touch-action:none}
-#tideStats{display:flex;align-items:center;gap:14px;height:40px;padding:0 3px 10px;font-size:16px;font-variant-numeric:tabular-nums}
-#tideBar{
-  position:relative;display:flex;height:17px;border-radius:20px;overflow:hidden;
-  border:2px solid var(--ink);background:#eaffff;
-  flex:1;
+#tideHelp{grid-area:help;align-self:center;text-align:center;color:var(--muted);font-size:clamp(12px,1.08cqw,16px)}
+[data-screen="ink-tide"] .tools{grid-area:tools;gap:1em;font-size:clamp(13px,1.13cqw,16px)}
+[data-screen="ink-tide"] #round{margin-right:auto;white-space:nowrap;font-weight:600}
+[data-screen="ink-tide"] #copy{color:inherit;font-size:0;gap:0}
+[data-screen="ink-tide"] .tools #copy svg{display:block;width:17px;height:17px}
+[data-screen="ink-tide"] #leave{
+  position:absolute;right:0;top:calc(var(--head) / 2);translate:0 -50%;width:7.6cqw;
+  min-height:32px;height:3.55cqw;min-width:58px;color:var(--ink);background:var(--ink);
+  clip-path:polygon(9% 0,100% 0,100% 72%,91% 100%,0 100%,0 28%);
+  font:850 clamp(14px,1.5cqw,23px)/1 var(--bold);letter-spacing:-.04em;
 }
-#tideBar:after{content:"";position:absolute;left:var(--target);top:0;bottom:0;border-left:3px solid var(--ink)}
+[data-screen="ink-tide"] #leave:before{content:"";position:absolute;inset:2px;clip-path:inherit;background:var(--paper);z-index:-1}
+[data-screen="ink-tide"] #leave:focus-visible:before{background:#ffcb86}
+
+/* Match each player's color in the chart, standings and shared chat. */
 #tideScores{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));
-  height:68px;grid-auto-rows:62px;overflow-y:auto;gap:6px;margin-top:18px;
-  scrollbar-color:#3999b8 transparent;
+  grid-area:scores;display:grid;grid-auto-rows:clamp(25px,min(3.1cqw,4.85svh),52px);
+  min-width:0;align-content:start;margin-top:1cqw;border-top:1.6px solid currentColor;
+  font:750 clamp(14px,1.48cqw,21px)/1.08 var(--bold);letter-spacing:-.036em;
 }
-#tideScores div{
-  display:grid;align-content:center;align-items:center;gap:1px 5px;
-  grid-template-columns:minmax(0,1fr) auto;background:#ffffffce;
-  border-radius:11px;border:2px solid transparent;padding:4px 10px 4px 18px;font-size:14px;
-  box-shadow:inset 9px 0 var(--paint);
+#tideScores div{display:flex;align-items:center;min-width:0;gap:.56em;border-bottom:1px solid var(--stroke)}
+#tideScores div:before,[data-screen="ink-tide"] #chatLog b:before{
+  content:"";display:inline-block;width:1em;aspect-ratio:1;flex:none;box-sizing:border-box;
+  background:var(--paint);border:1.3px solid var(--ink);border-radius:.12em;
 }
-#tideScores .self{border-color:var(--ink);background:white}
 #tideScores b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tideScores strong{font-size:17px;grid-row:1/3;grid-column:2}
-#tideScores small{font-size:12px;color:#285476}
-#tideHelp{text-align:center;font-size:14px;height:28px;display:grid;place-items:center}
-#ink-tide #overlay{background:#09294d66}
-#ink-tide #count{color:white;text-shadow:0 5px var(--ink)}
-#ink-tide #box,[data-screen="ink-tide"] #game #chat{
-  background:#f6fffe;border:3px solid var(--ink);box-shadow:0 5px #08709c;border-radius:18px;
+#tideScores .you,#tideScores small{white-space:nowrap;color:var(--muted);font:500 max(11px,.76em)/1 Arial,sans-serif;letter-spacing:-.02em}
+#tideScores strong{font-weight:900;margin-left:auto;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+[data-screen="ink-tide"] #game #chat{
+  height:auto;min-height:0;margin:0;padding:1.15cqw 0 0;gap:.75cqw;
+  background:none;border:0;border-radius:0;box-shadow:none;
 }
-#ink-tide #start,[data-screen="ink-tide"] #send{
-  background:#ffbe47;color:var(--ink);box-shadow:0 3px #e19335;
+[data-screen="ink-tide"] #game #chatTitle{
+  font:900 clamp(16px,1.85cqw,26px)/1 var(--bold);letter-spacing:-.045em;gap:.5em;padding:0;
 }
-[data-screen="ink-tide"] #chatTitle{border-bottom:1px solid var(--stroke)}
-[data-screen="ink-tide"] #chatTitle svg{color:#1178a0}
-[data-screen="ink-tide"] #chatLog:empty:before,[data-screen="ink-tide"] #message::placeholder{color:#3c607e}
-[data-screen="ink-tide"] #chatLog b{color:#124775!important}
-[data-screen="ink-tide"] #message{background:white;border-color:#76b9c9;color:var(--ink);caret-color:var(--ink)}
-[data-screen="ink-tide"] dialog{--accent:#ffcf50}
-@container(max-width:540px){
-  #tideStats{gap:7px;font-size:13px}
-  #tideScores{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #tideScores div{padding:4px 6px 4px 14px;font-size:13px}
-  #tideScores strong{font-size:14px}
-  #tideHelp{height:38px;font-size:13px}
+[data-screen="ink-tide"] #chatTitle svg{width:1.12em;height:1.12em;color:inherit;stroke-width:2}
+[data-screen="ink-tide"] #closeChat{display:flex;justify-content:end;margin-left:auto;font-size:.81em;width:30px;min-height:28px}
+[data-screen="ink-tide"] #chatLog{
+  padding:0;scrollbar-width:thin;scrollbar-color:#918f85 transparent;
+  font:400 clamp(13px,1.24cqw,17px)/1.35 "Helvetica Neue",Arial,sans-serif;
 }
-@media(max-width:600px){#tideTitle{font-size:23px}}
-@media(max-width:370px){#tideTitle{font-size:19px}}
+[data-screen="ink-tide"] #chatLog:empty:before{content:"Say hello!";font:inherit;color:var(--muted)}
+[data-screen="ink-tide"] #chatLog p{padding-left:1.42em;margin:0 0 .58em}
+[data-screen="ink-tide"] #chatLog p:last-child{margin-bottom:0}
+[data-screen="ink-tide"] #chatLog b{color:inherit;font:inherit;font-weight:750;letter-spacing:-.028em}
+[data-screen="ink-tide"] #chatLog b:before{width:.82em;vertical-align:baseline;margin:0 .6em -.015em -1.42em}
+[data-screen="ink-tide"] #chatForm{border:1.5px solid currentColor;padding:3px;grid-template-columns:1fr 2.45em;gap:4px;font-size:clamp(14px,1.28cqw,18px)}
+[data-screen="ink-tide"] #chatForm:focus-within{box-shadow:0 0 0 1px currentColor}
+[data-screen="ink-tide"] #message{
+  background:none;color:inherit;border:0;box-shadow:none;border-radius:0;height:2.12em;
+  font:inherit;letter-spacing:-.02em;caret-color:currentColor;padding:0 .4em;
+}
+[data-screen="ink-tide"] #message::placeholder{font-size:inherit;color:var(--muted)}
+[data-screen="ink-tide"] #send{background:var(--ink);color:var(--paper);border-radius:0}
+[data-screen="ink-tide"] #chatHelp{display:none}
+
+/* Give untimed practice the whole chart. */
+[data-screen="ink-tide"] #game[data-room="no"]{
+  width:min(94vw,max(500px,134svh),1800px);height:auto;min-height:0;
+  grid-template-areas:"logo stats exit" "board board board" "tools help help";
+  grid-template-columns:20% 1fr 9%;grid-template-rows:var(--head) auto 40px;
+}
+#game[data-room="no"] :is(#tideClock,#tideScores){display:none}
+#game[data-room="no"] #tideFrame{margin-inline:-1cqw}
+#tideFrame #overlay{background:#fcf8ed94}
+#tideFrame #box,[data-screen="ink-tide"] dialog.panel{
+  background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:0;box-shadow:none;
+}
+#tideFrame #box h2{font:900 clamp(22px,2.7cqw,38px)/1 var(--bold);letter-spacing:-.04em}
+#tideFrame #count{color:var(--ink);text-shadow:none;font-family:var(--bold)}
+#tideFrame #start,[data-screen="ink-tide"] #kick{background:var(--ink);color:var(--paper);border-radius:0;box-shadow:none}
+[data-screen="ink-tide"] dialog :is(.remove,.quiet){color:inherit;background:none;border-color:var(--stroke)}
+[data-screen="ink-tide"] dialog li+li{border-color:var(--stroke)}
+
+@media(max-width:780px),(max-aspect-ratio:6/5){
+  [data-screen="ink-tide"] #game[data-room]{
+    width:92vw;height:auto;min-height:0;align-self:start;margin:15px 0;
+    grid-template-columns:minmax(0,1fr) auto;grid-template-rows:50px 38px auto 38px auto 1fr 52px;
+    grid-template-areas:"logo clock" "meter meter" "board board" "help help" "scores scores" "chat chat" "tools tools";
+  }
+  [data-screen="ink-tide"] #game[data-room="yes"]{min-height:calc(100svh - 30px)}
+  [data-screen="ink-tide"] #game[data-room="no"]{
+    align-self:center;grid-template-areas:"logo exit" "meter meter" "board board" "help help";
+    grid-template-rows:54px 38px auto 42px;
+  }
+  #tideTitle{width:clamp(112px,33cqw,160px)}
+  #tideStats{display:contents}
+  #tideGauge{grid-area:meter;margin:0 1.2cqw;align-self:center}
+  #tideGauge:before{display:none}
+  #tideClock{grid-area:clock;width:clamp(66px,20cqw,105px);justify-self:end;align-self:center}
+  #tideFrame,#game[data-room="no"] #tideFrame{margin:0 -1.5cqw}
+  #tideHelp{font-size:clamp(11px,3cqw,14px);padding:0 4px}
+  #tideScores{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:60px;font-size:clamp(12px,3.55cqw,17px);margin-top:0}
+  #tideScores div{display:grid;grid-template-columns:max-content minmax(0,auto);justify-content:center;align-content:center;gap:2px 4px;padding:0 3px}
+  #tideScores div:before{justify-self:end}
+  #tideScores strong{grid-area:2/1/3/3;margin:auto}
+  #tideScores small{grid-column:1/-1;margin:auto}
+  #tideScores .you{display:none}
+  #tideScores .self b{text-decoration:underline;text-underline-offset:2px}
+  [data-screen="ink-tide"] #game #chat{min-height:202px;padding:9px 0 0;gap:8px}
+  [data-screen="ink-tide"] #chatLog{font-size:14px}
+  [data-screen="ink-tide"] #chatForm{font-size:16px}
+  [data-screen="ink-tide"] .tools{gap:4cqw;padding-right:90px}
+  [data-screen="ink-tide"] .tools button{min-height:44px}
+  [data-screen="ink-tide"] #leave{top:auto;bottom:6px;translate:none;width:76px;min-height:37px;font-size:16px}
+  [data-screen="ink-tide"] #game[data-room="no"] #leave{top:9px;bottom:auto}
+  [data-screen="ink-tide"] #game[data-room="no"] .tools{display:contents}
+  [data-screen="ink-tide"] #game[data-room="no"] #round{display:none}
+  [data-screen="ink-tide"] #game[data-room="yes"].chatClosed{grid-template-rows:50px 38px auto 38px auto 0 52px;min-height:0}
+  #tideFrame #box{padding:9px 12px}
+  #tideFrame #box h2{font-size:19px}
+  #tideFrame #back{margin-top:4px}
+}
+@media(max-height:510px) and (min-aspect-ratio:3/2){
+  [data-screen="ink-tide"] #game[data-room]{
+    --head:clamp(40px,12svh,58px);--rail:clamp(166px,23vw,194px);
+    align-self:center;margin:14px 0;min-height:0;
+    width:min(94vw,calc(var(--rail) + (100svh - var(--head) - 65px) * 1.74));
+    height:max(326px,calc(100svh - 28px));
+    grid-template-columns:var(--rail) minmax(0,1fr) 10%;
+    grid-template-areas:"logo stats exit" "scores board board" "chat board board" "tools help help";
+    grid-template-rows:var(--head) auto 1fr 32px;
+  }
+  [data-screen="ink-tide"] #game[data-room="yes"],[data-screen="ink-tide"] #game[data-room="yes"].chatClosed{
+    min-height:0;grid-template-rows:var(--head) auto 1fr 32px;
+  }
+  [data-screen="ink-tide"] #game[data-room="no"]{
+    width:min(94vw,calc((100svh - var(--head) - 65px) * 1.74));height:auto;
+    grid-template-columns:24% 1fr 14%;grid-template-areas:"logo stats exit" "board board board" "tools help help";
+    grid-template-rows:var(--head) auto 32px;
+  }
+  #tideTitle{width:100%;max-height:80%}
+  #tideStats{display:flex}
+  #game[data-room="yes"] #tideFrame{margin-inline:0 -1cqw}
+  #tideGauge{height:20px}
+  #tideGauge:before{display:none}
+  #tideClock{width:10cqw}
+  #tideScores{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:29px;column-gap:8px;font-size:12px}
+  #tideScores div{display:flex;padding:0;gap:3px}
+  #tideScores .self b{text-decoration:underline}
+  #tideScores strong{margin:0 0 0 auto}
+  #tideScores .you{display:none}
+  #tideScores div:has(small){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 3px}
+  #tideScores small{grid-area:2/2/3/4;font-size:10px;margin:0}
+  #tideScores strong{grid-area:1/3}
+  [data-screen="ink-tide"] #game #chat{min-height:0;gap:4px;padding-top:4px}
+  [data-screen="ink-tide"] #game #chatTitle{font-size:14px}
+  [data-screen="ink-tide"] #closeChat{min-height:20px}
+  [data-screen="ink-tide"] #chatLog{font-size:12px}
+  [data-screen="ink-tide"] #chatForm{font-size:14px}
+  [data-screen="ink-tide"] .tools{padding:0;gap:10px}
+  [data-screen="ink-tide"] .tools button{min-height:30px}
+  [data-screen="ink-tide"] #game[data-room] #leave{width:60px;top:calc(var(--head) / 2);translate:0 -50%;bottom:auto;min-height:30px;font-size:14px}
+  #tideHelp{font-size:11px}
+}

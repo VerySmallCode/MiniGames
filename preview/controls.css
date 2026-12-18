@@ -15,24 +15,3 @@
   font:inherit;padding:8px 6px;color:white;background:#31323a;border:1px solid #ffffff20;
   border-radius:7px;cursor:pointer;
 }
-
-/* Show all eight sample scores together, including the second row on large boards. */
-#race,#bigScores,#tideScores{grid-template-columns:repeat(4,minmax(0,1fr));height:auto}
-#race{--row:78px;--pad:10px}
-#race div{padding:5px 10px;gap:2px}
-#tideScores{grid-auto-rows:54px;margin-top:12px}
-[data-screen="quick-draw"] #game[data-room="yes"]{--arena-width:clamp(440px,calc((100dvh - 284px)*16/9),876px)}
-[data-screen="ink-tide"] #game[data-room="yes"]{--arena-width:clamp(450px,calc((100dvh - 302px)*16/9),1024px)}
-@media(max-width:980px){
-  #race,#bigScores,#tideScores{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #race{--row:48px;--pad:8px;gap:5px}
-  #race div{grid-template-columns:minmax(0,1fr) auto;align-items:center;font-size:13px;padding:5px 6px}
-  #race strong{font-size:14px}
-  #race small{grid-column:1/-1}
-  #tideScores{grid-auto-rows:48px}
-  #bigScores div{font-size:13px;gap:5px;padding:0 6px}
-  #bigScores small{font-size:11px}
-}
-@media(max-width:780px){
-  :is([data-screen="quick-draw"],[data-screen="ink-tide"]) #game #chat{height:clamp(212px,27dvh,290px)}
-}
